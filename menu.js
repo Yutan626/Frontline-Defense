@@ -54,13 +54,14 @@ roster.append(el('div','roster-kicker','FIELD INTEL · 战场情报'),el('strong
 $('w').append(roster);
 function updateRoster(){
  const toggle=$('showRoster');if(!toggle||!toggle.checked){roster.hidden=true;return}
- if(!on||paused||!S||S.arr){roster.hidden=true;return}
+ if(!on||paused||!S||S.arr||S.age>2){roster.hidden=true;return}
  roster.hidden=false;const w=S.w,units=[
-  [1,'步枪兵','Rifleman'],[1,'手枪兵','Pistol soldier'],[20,'机枪手','Machine gunner'],[30,'掷弹兵','Grenadier'],[40,'火箭兵','Rocketeer'],[40,'医疗兵','Medic'],[40,'敢死兵','Charger'],[50,'自杀车','Suicide car']
+  [1,'步枪兵','Rifleman'],[1,'手枪兵','Pistol soldier'],[20,'机枪手','Machine gunner'],[30,'掷弹兵','Grenadier'],[40,'火箭兵','Rocketeer'],[40,'医疗兵','Medic'],[40,'敢死兵','Charger'],[50,'自杀车','Suicide car'],[151,'坦克','Tank']
  ].filter(u=>w>=u[0]);
  roster.querySelector('.roster-wave').textContent='WAVE '+w;
  const list=roster.querySelector('.roster-list');list.textContent='';for(const[,zh,en]of units){const li=el('li');li.append(el('span','roster-dot','•'),el('span','',zh+'  '+en));list.append(li)}
 }
+
 
 
 // a test run skips the story and goes straight into the battle

@@ -39,7 +39,7 @@ step=function(dt){
 // body types
 const BODIES=[{sc:1.12,wx:1.2,hp:1.35,spd:1},{sc:1,wx:1.45,hp:1.6,spd:.65},{sc:1.03,wx:.87,hp:.7,spd:1.4}];
 const oldWave=wave;
-wave=function(){oldWave();for(const e of S.en){if(e.shaped||e.type=='car'||e.type=='bomb')continue;e.shaped=1;const r=Math.random();if(r>=.36)continue;const b=BODIES[r<.12?0:r<.22?1:2];e.sc=b.sc;e.wx=b.wx;e.hp=e.max=Math.round(e.hp*b.hp);e.spd=(e.spd||1)*b.spd}};
+wave=function(){oldWave();for(const e of S.en){if(e.shaped||e.type=='car'||e.type=='bomb'||e.type=='tank')continue;e.shaped=1;const r=Math.random();if(r>=.36)continue;const b=BODIES[r<.12?0:r<.22?1:2];e.sc=b.sc;e.wx=b.wx;e.hp=e.max=Math.round(e.hp*b.hp);e.spd=(e.spd||1)*b.spd}};
 
 // wave difficulty and what comes next
 const stars=w=>w<20?'★☆☆':w<30?'★★☆':w<40?'★★★':w<50?'★★<b>★</b>':w<100?'★<b>★★</b>':'<b>★★★</b>';

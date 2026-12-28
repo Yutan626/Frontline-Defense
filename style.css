@@ -64,7 +64,7 @@ nav{max-width:330px}nav button{font-size:12px;padding:5px 9px}
 #start>.ver{display:block!important}
 
 /* compact field tutorial prompt */
-#tutorial{position:absolute;z-index:8;left:50%;bottom:78px;transform:translateX(-50%);width:min(620px,calc(100% - 28px));box-sizing:border-box;padding:12px 18px;border:1px solid #d5a85e;border-left:5px solid #e7b65f;border-radius:10px;background:linear-gradient(110deg,#171b1deF,#332216f2);box-shadow:0 8px 28px #000b,inset 0 1px #fff2;color:#ffe3a8;text-align:center;font:700 14px/1.5 'Segoe UI','Noto Sans SC',sans-serif;letter-spacing:.02em;text-shadow:0 1px 2px #000;pointer-events:none}
+#tutorial{position:absolute;z-index:8;left:50%;bottom:78px;transform:translateX(-50%);width:min(620px,calc(100% - 28px));box-sizing:border-box;padding:12px 18px;border:1px solid #d5a85e;border-left:5px solid #e7b65f;border-radius:10px;background:linear-gradient(110deg,rgba(23,27,29,.68),rgba(51,34,22,.72));box-shadow:0 4px 16px #0006,inset 0 1px #fff2;color:#ffe3a8;text-align:center;font:700 13px/1.5 'Segoe UI','Noto Sans SC',sans-serif;letter-spacing:.02em;text-shadow:0 1px 2px #000;pointer-events:none}
 #tutorial[hidden]{display:none}
 @media(max-width:600px){#tutorial{bottom:122px;padding:9px 11px;font-size:12px}}
 
@@ -101,7 +101,7 @@ nav button{font-size:14px;padding:7px 10px}
 #m[data-v=end] #end h1{font-family:Georgia,"Noto Sans SC",serif;font-size:clamp(22px,3vw,34px);line-height:1.25;margin:2px 0 5px;color:#ffe1a0}
 #m[data-v=end] #end p{font-size:clamp(13px,1.5vw,17px);margin:5px 0;color:#f1dfc3}
 #m[data-v=end] #end button{margin:10px auto 0;padding:8px 20px;border:1px solid #b58a53;border-radius:8px;background:#392417;color:#ffe3ad;font-size:18px}
-#waveRoster{width:210px;opacity:.68}
+#waveRoster{right:14px;top:92px;width:210px;background:rgba(18,12,9,.52);opacity:.78}
 .roster-list{grid-template-columns:1fr}
 .roster-list li{font-size:11px;line-height:1.35}
 .roster-title{font-size:13px}
