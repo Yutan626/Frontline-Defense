@@ -1,26 +1,27 @@
 # 守卫前线 · Frontline Defense
 
-A browser-based side-scrolling defense game.
+Version: **v1.1.2 — Bug Fixes & Gameplay Polish**
 
-## Files
-- `index.html` — page structure and entry point
-- `style.css` — all styling
-- `game.js` — core gameplay
-- `extras.js` — statistics, achievements, pause menu, and touch controls
-- `menu.js` — menu pages and title-screen scene
+Flat static web project. Keep every file in the same directory:
+
+- `index.html` — page structure and controls
+- `style.css` — interface and layout
+- `game.js` — game engine, combat, waves, endings
+- `extras.js` — achievements, statistics, test helpers
+- `menu.js` — menus, field guide, enemy roster
 - `battle.mp3` — battle music
-- `ending.mp3` — ending/menu music
+- `ending.mp3` — ending music
 
-All files are kept in the same directory. The HTML loads the CSS and JavaScript files by their filenames.
+## Run
+Open `index.html` in a modern browser, or publish all files in the repository root with GitHub Pages.
 
-## Run locally
-Keep all files together and open `index.html` in a modern browser. Both music files are included.
+## v1.1.2 changes
+- Enemy heavy-unit silhouette: broader belly, unchanged head proportions.
+- Enemy roster stays visible during active waves; toggle it in Settings.
+- Defeat ending now has a short, solemn Shanghai-falls cinematic.
+- Restored the quiet original title screen; removed the animated shooting background.
+- Rebuilt How to Play as a visual field guide with grouped controls and keycaps.
+- Increased the six main-menu option buttons' text size.
+- Temporary test tool: enable **Press N to skip wave** in Settings.
 
-## GitHub Pages / Render
-Upload the contents of this directory to the repository root. For Render Static Site, leave the build command empty and set the publish directory to `.`.
-
-## Controls
-- `E` — enter/use nearby weapons or stations (the tutorial reminds you near cannons)
-- `Z` — steady aim; `F` — throw the selected grenade
-- `G` — rally the entire army to follow you; press again to restore formation
-- `1` / `2` selects the primary/sidearm; `Q` switches between them
+The N skip tool is temporary and should be removed before a public release if no longer needed.

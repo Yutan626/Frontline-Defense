@@ -106,6 +106,7 @@ const EPLEN=7;
 function epilogue(how){
  let lost=how=='dead'||how=='lost',name=S.name=='Unknown soldier'?'':S.name;
  let died=how=='dead'||how=='sacrifice'||lost&&S.down>0;
+ if(lost){EP={i:0,t:0,name,years:'1937',slides:[['lost',['援军从未抵达。','没有人知道你的名字。','上海，沦陷。'],['The reinforcements never came.','No one will remember your name.','Shanghai has fallen.']]]};$('m').hidden=true;cv.style.cursor='pointer';return}
  EP={i:0,t:0,name,years:died?'1915 – 1937':'1915 – 2000',slides:[
   ['line',['1937年 · 上海',lost?'阵地失守了。但你们争取到的每一个小时，都没有白费。':'这道防线，你们守住了。多守一小时，就多一批人活下来。'],['Shanghai, 1937',lost?'The line fell. But every hour you bought mattered.':'You held this line. Every hour meant more lives saved.']],
   ['flee',['防线的身后，是无数的家庭。','他们需要时间离开。'],['Behind the line were families.','They needed time to get away.']],
@@ -132,6 +133,13 @@ function troops(list,k=1.4){list.forEach(([X,Y,type,side,walk],i)=>{x.save();x.t
 function star(X,Y,r){x.beginPath();for(let i=0;i<10;i++){let a=i*Math.PI/5-Math.PI/2,q=i%2?r*.42:r;x.lineTo(X+q*Math.cos(a),Y+q*Math.sin(a))}x.closePath();x.fillStyle='#ffde00';x.fill()}
 function scene2(kind,t){
  const boomfx=(X,Y,n)=>{let k=(t*.7+n*.37)%1;x.globalAlpha=1-k;oval(X,Y-k*30,10+k*34,8+k*30,'#ff9a2a');oval(X,Y-k*42,6+k*16,5+k*14,'#ffd860');x.globalAlpha=1};
+ if(kind=='lost'){sky('#260d09','#a9431f','#21130f');for(let i=0;i<9;i++){let X=i*125-25,h=105+(i*47)%120;box(X,350-h,82,h,'#32150f',0);box(X+12,350-h-9,38,10,'#1d0c09',0);for(let j=0;j<3;j++)box(X+12+j*22,350-h+24,9,15,'#160b08',0);}
+  for(let i=0;i<16;i++)oval((i*73+t*8)%1000,90+(i*43)%220,22+i%4*7,12+i%3*6,'#1b100d66');
+  for(let i=0;i<18;i++)oval(80+i*47,385+i%2*8,25,12,i%2?'#70533a':'#8a6946');
+  // The flag hangs low over an abandoned line; no reinforcements appear.
+  x.save();x.translate(480,365);x.rotate(.28);limb([[0,0],[0,-175]],5,'#4a3020');box(2,-172,82,44,'#6e2017',0);x.restore();
+  troops([[150,380,'rifle',1,false],[260,386,'mg',1,false],[370,380,'rifle',1,false],[590,385,'rifle',-1,false],[710,380,'rifle',-1,false],[820,386,'mg',-1,false]],1.35);
+  for(let i=0;i<5;i++)boomfx(120+i*190,360-(i%2)*35,i);return}
  if(kind=='industry'){sky('#2b2630','#a8765a','#2a2220');for(let i=0;i<5;i++){let X=40+i*170;box(X,250,130,100,'#3a2c2a',0);box(X+20,150,24,100,'#2c201e',0);for(let n=0;n<5;n++)oval(X+32+n*14+t*6,140-n*24,14+n*6,11+n*4,'#4a4044aa');for(let j=0;j<4;j++)box(X+12+j*30,285,16,20,'#ffb347',0)}
   box(-40,350,1040,100,'#1d3040',0);for(let i=0;i<2;i++){let X=120+i*470+t*14;x.beginPath();x.moveTo(X,375);x.lineTo(X+250,375);x.lineTo(X+215,412);x.lineTo(X+30,412);x.closePath();x.fillStyle='#14181c';x.fill();x.stroke();box(X+80,348,80,28,'#232a30',2);box(X+105,322,18,28,'#14181c',0);limb([[X+165,365],[X+215,355]],6,'#14181c')}return}
  if(kind=='taierzhuang'){sky('#35140c','#d9702c','#2a1a10');for(let i=0;i<7;i++){let X=i*150-20,h=80+i*41%80;box(X,345-h,100,h,'#3c2218',0);box(X-8,345-h-12,60,16,'#24140e',2);box(X+40,305,24,40,'#140a08',0)}for(let i=0;i<4;i++)boomfx(150+i*230,300,i);
@@ -192,7 +200,7 @@ function drawEpilogue(dt){
 function finish(how){
  if(!on)return;on=false;switchMusic('ending');if((how=='held'||how=='early')){AP.won=true;if(S.difficulty=='normal')AP.normalWin=true;if(S.difficulty=='hard'){AP.hardWin=true;award('hardwin')}award('first');if(S.w>=10)award('defender')}saveAch();gateModes();$('arm').hidden=true;let s=S,e=$('end');e.hidden=false;$('m').hidden=false;$('res').hidden=true;e.textContent='';
  const add=(tag,t)=>{let n=document.createElement(tag);n.textContent=t;e.append(n)};
- if(how=='dead'||how=='lost'){add('h1','上海保卫战失败');add('h1','YOU FAILED TO DEFEND SHANGHAI');add('p','你的防线失守了。 Your defensive line has fallen.');add('p','援军未能及时抵达。 Reinforcements never arrived in time.');add('p','上海保卫战失利。 The battle for Shanghai has been lost.')}
+ if(how=='dead'||how=='lost'){add('h1','上海，沦陷');add('h1','SHANGHAI HAS FALLEN');add('p','援军从未抵达。 The reinforcements never came.');add('p','没有人知道你的名字。 No one will remember your name.')}
  else if(how=='sacrifice'){add('h1','援军终于抵达，但你已经牺牲。');add('h1','THEY ARRIVED, BUT YOU DIED.');add('p','你已尽全力守住防线。 You defended the line for as long as you could.');add('p','当援军终于到来时，你的战斗已经结束。 When the reinforcements finally arrived, your battle was already over.');add('p','你的牺牲不会被遗忘。 Your sacrifice will not be forgotten.')}
  else{add('h1','主力部队终于抵达！');add('h1','THE MAIN REINFORCEMENTS HAVE ARRIVED!');add('p','你们守住了阵地。 YOU HELD THE LINE.');add('p','援军接管了防线。 The reinforcements have taken over.');add('p','1945年8月15日，日本宣布投降。 Japan announces its surrender.')}
  add('p',s.name+' · '+({normal:'普通 Normal',hard:'困难 Hard',extreme:'极限 Extreme'})[s.difficulty]+' · 第 '+s.w+' 波 Wave '+s.w);
@@ -412,10 +420,14 @@ function face(jp,c){x.fillStyle='#1c100b';x.fillRect(3,-57,5,1.5);x.fillRect(5,-
  x.strokeStyle='#ffffff55';x.lineWidth=2;x.beginPath();x.arc(1,-57,7,3.6,5);x.stroke();x.beginPath();x.moveTo(-8,-42);x.lineTo(-8,-25);x.stroke();limb([[-9,-13],[-7,-13]],2,c);limb([[8,-13],[10,-13]],2,c);x.fillStyle='#8a6a35';x.fillRect(-6,-27,5,4)}
 function react(u){if(u.stun>0){limb([[0,-42],[11,-47],[5,-55]],5,'#c99064');x.fillStyle='#fff';x.fillRect(8,-60,3,3);x.fillRect(12,-52,2,2)}
  else if(u.choke){limb([[0,-40],[9,-41],[7,-49]],5,'#c99064');let k=performance.now()/300%1;x.fillStyle=`rgba(225,225,215,${1-k})`;x.beginPath();x.arc(10+k*16,-50-k*5,2+k*5,0,7);x.fill()}}
-function man(X,Y,u,f){if(!u.pose&&!u.walk&&u.cover){x.save();x.translate(X,Y);x.scale(f,1);kneel(u);x.restore();if(u.max){x.fillStyle='#1c100b';x.fillRect(X-15,Y-62,30,5);x.fillStyle=u.side<0?'#e0372b':'#57c84d';x.fillRect(X-14,Y-61,28*Math.max(0,u.hp/u.max),3)}return}if(u.pose){x.save();x.translate(X,Y);x.scale(f,1);posed(u);x.restore();if(u.max){x.fillStyle='#57c84d';x.fillRect(X-14,Y-58,28*Math.max(0,u.hp/u.max),3)}return}let jp=u.side<0,c=(jp?['#9a8542','#85743a','#ab9754']:['#41658c','#365577','#50769c'])[u.v||0],dk=jp?'#6f602f':'#2c4563',t=u.type,k=u.walk?Math.sin(performance.now()/110+X/20):0;x.save();x.translate(X+(u.stab>0?f*9:0),Y);x.scale(f*(u.sc||1)*(u.wx||1),u.sc||1);if(u.hit>0)x.rotate(-u.hit*1.6);else if(u.choke)x.rotate(.2+.05*Math.sin(performance.now()/90));
+function man(X,Y,u,f){if(!u.pose&&!u.walk&&u.cover){x.save();x.translate(X,Y);x.scale(f,1);kneel(u);x.restore();if(u.max){x.fillStyle='#1c100b';x.fillRect(X-15,Y-62,30,5);x.fillStyle=u.side<0?'#e0372b':'#57c84d';x.fillRect(X-14,Y-61,28*Math.max(0,u.hp/u.max),3)}return}if(u.pose){x.save();x.translate(X,Y);x.scale(f,1);posed(u);x.restore();if(u.max){x.fillStyle='#57c84d';x.fillRect(X-14,Y-58,28*Math.max(0,u.hp/u.max),3)}return}let jp=u.side<0,c=(jp?['#9a8542','#85743a','#ab9754']:['#41658c','#365577','#50769c'])[u.v||0],dk=jp?'#6f602f':'#2c4563',t=u.type,k=u.walk?Math.sin(performance.now()/110+X/20):0;x.save();x.translate(X+(u.stab>0?f*9:0),Y);x.scale(f*(u.sc||1),u.sc||1);if(u.hit>0)x.rotate(-u.hit*1.6);else if(u.choke)x.rotate(.2+.05*Math.sin(performance.now()/90));
  for(let[o,col]of[[-1,dk],[1,c]]){let q=k*o*8,kx=o*4+q*.6,fx=o*5+q;limb([[o*2,-24],[kx,-13],[fx,-4]],6,col);limb([[kx+(fx-kx)*.4,-9],[fx,-5]],5,'#a8976c');limb([[fx,-2],[fx+5,-2]],5,'#241a12')}
- box(-15,-43,7,18,'#6d5a30',3);x.beginPath();x.moveTo(-9,-45);x.lineTo(8,-45);x.lineTo(10,-22);x.lineTo(-10,-22);x.closePath();let G=x.createLinearGradient(-10,0,10,0);G.addColorStop(0,dk);G.addColorStop(1,c);x.fillStyle=G;x.fill();x.lineWidth=2;x.stroke();
- box(-10,-27,20,4,'#4b2f18');box(3,-28,5,6,'#8a6a35');limb([[-6,-45],[7,-27]],2,'#4b2f18');if(jp)box(-5,-45,9,4,'#b3261e');
+ const belly=u.wx||1,bodyW=10*belly;
+ box(-15,-43,7,18,'#6d5a30',3);
+ x.beginPath();x.moveTo(-bodyW*.9,-45);x.quadraticCurveTo(-bodyW*1.18,-43,-bodyW*1.08,-32);x.quadraticCurveTo(-bodyW*1.02,-20,0,-21);x.quadraticCurveTo(bodyW*1.02,-20,bodyW*1.08,-32);x.quadraticCurveTo(bodyW*1.18,-43,bodyW*.9,-45);x.closePath();
+ let G=x.createLinearGradient(-bodyW,0,bodyW,0);G.addColorStop(0,dk);G.addColorStop(.48,c);G.addColorStop(1,dk);x.fillStyle=G;x.fill();x.lineWidth=2;x.stroke();
+ // Rounded field jacket belly and belt; head remains the same size.
+ oval(0,-31,bodyW*.82,8,jp?'#a08a4a':'#476d8e');box(-bodyW*.92,-27,bodyW*1.84,4,'#4b2f18');box(bodyW*.32,-28,5,6,'#8a6a35');limb([[-6,-45],[7,-27]],2,'#4b2f18');if(jp)box(-5,-45,9,4,'#b3261e');
  if(u.lost=='head')oval(0,-47,5,4,'#8d0d08');else{box(-2,-49,6,6,'#c99064');oval(2,-53,6,7,'#e0ac7c');x.fillStyle='#1c100b';x.fillRect(5,-55,2,2);x.fillRect(4,-50,4,1);
  if(jp){box(-9,-57,6,11,'#b7a260');box(-6,-63,15,8,c,5);box(6,-57,8,3,'#4b3a1c');x.fillStyle='#ffd83a';x.fillRect(3,-61,3,3)}else{x.beginPath();x.arc(1,-56,9,Math.PI,0);x.fillStyle=dk;x.fill();x.stroke();box(-10,-57,23,3,dk)}}
  if(u.v==1){box(-17,-48,11,6,'#8c8466',3);box(-16,-30,9,9,'#5a5236')}if(u.v==2){box(-8,-27,6,8,'#6e5128');box(2,-27,6,8,'#6e5128');limb([[-7,-58],[8,-61]],2,'#2b2418')}
@@ -568,7 +580,7 @@ for(let b of document.querySelectorAll('#arm button'))b.onclick=()=>{b.blur();if
  if(g=='r'){S.rs=0;say('Stay here 2 s to reload')}else if(g[0]=='t'){S.thr=n;say('Throwable: '+THR[n])}else{if(g[0]=='m')S.prim=n;else S.side=n;equip(n);say('Weapon: '+GUNS[n].n)}S.rl=0;S.pow=null;S.burst=0;mark()};
 function pause(v){if(!on)return;paused=v;switchMusic(v?'ending':'battle');$('m').hidden=!v;$('res').hidden=!v;keys={};mouse.d=false}
 const code=e=>e.code.startsWith('Key')?e.code[3].toLowerCase():e.code.startsWith('Digit')?e.code[5]:e.code=='Space'?' ':e.key.toLowerCase();
-onkeydown=e=>{let k=code(e);if(EP){e.preventDefault();if(!e.repeat){if(k=='escape')epEnd();else if(k=='enter'||k==' ')epNext()}return}if(!on)return;if(k=='escape')return pause(!paused);if(S.arr){if(k=='enter'){e.preventDefault();S.en=[];finish(S.arr.how)}return}if(paused||S.down>0)return;if(k==' '||e.target!=document.body)e.preventDefault();
+onkeydown=e=>{let k=code(e);if(EP){e.preventDefault();if(!e.repeat){if(k=='escape')epEnd();else if(k=='enter'||k==' ')epNext()}return}if(!on)return;if(k=='escape')return pause(!paused);if(S.arr){if(k=='enter'){e.preventDefault();S.en=[];finish(S.arr.how)}return}if(paused||S.down>0)return;if(k=='n'&&$('testSkip')?.checked){e.preventDefault();S.test=true;S.en=[];S.rest=false;wave();say('TEST · Advanced to wave '+S.w);return}if(k==' '||e.target!=document.body)e.preventDefault();
  keys[k]=true;let s=S,c=isC(s.use);if(e.repeat)return;
  if(k=='e')use();if(k=='g'){s.follow=!s.follow;say(s.follow?'Entire army: follow me':'Entire army: return to formation')}if(k=='r'){if(s.use=='mortar'){if(s.mort>0)s.load.mortar=true}else if(s.use=='base'||s.use=='front'){if(s.sh[s.use]>0)s.load[s.use]=true}else reload()}
  if(k=='1'||k=='2')equip(k=='1'?s.prim:s.side);
