@@ -61,7 +61,7 @@ $('achBtn').onclick=()=>{$('achPanel').hidden=!$('achPanel').hidden;refreshAch()
 function start(){
  gateModes();if($('df').selectedOptions[0]?.disabled)return;
  A=A||new AudioContext();A.resume();switchMusic('battle');
- const D={normal:[15,10,2,5],hard:[10,20,3,10],extreme:[7.5,35,4,15]}[$('df').value];
+ const D={normal:[15,1,2,5],hard:[10,25,3,10],extreme:[7.5,50,4,15]}[$('df').value];
  S={difficulty:$('df').value,reloadAnim:0,combo:0,comboT:0,kills:0,mortars:0,reloads:0,name:$('nm').value.trim()||'Unknown soldier',int:D[0],w:D[1]-1,startWave:D[1],hpStep:D[2],respawnTime:D[3],towerFloor:1,yOff:0,mort:0,aim:false,p:{x:350,h:0,vy:0,hp:200,face:1},al:[],corpses:[],score:0,down:0,healing:0,nades:[],bits:[],smoke:[],holes:[],pow:null,look:1,prim:0,side:3,thr:0,tn:[8,8,8,8,4],mineT:0,burst:0,
 rcd:0,steady:1,weather:'',zones:[],stains:[],mines:[],laid:0,clock:0,night:false,rain:false,wt:50,blind:0,packs:[],heat:0,hot:false,follow:false,en:[],shots:[],fx:[],gun:0,ammo:GUNS.map(g=>g.mag),res:[40,200,30,49,48,120,56,500,24,0],nade:3,cd:0,rl:0,sh:{base:0,front:0},load:{base:false,front:false,mortar:false},flies:[],gcd:{},g:4,use:null,cap:100,t:0,age:0,wind:0,cam:420,z:1,roll:{},msg:'',mt:0,tutorial:{gun:0,cannon:0,nearCannon:false}};
  S.ec=1;S.dm=1;on=true;paused=false;$('m').hidden=true;$('start').hidden=true;$('end').hidden=true;wave();tutorialGun();mark()}

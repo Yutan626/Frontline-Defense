@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>守卫前线 Main Reinforcements · v1.1.2</title>
+<!doctype html><meta charset="utf-8"><title>守卫前线 Hold the Line · v2.0.1</title>
 <meta name="claude:search" content="A side-scrolling trench defense game played with keyboard and mouse. You enter a name, pick a difficulty, then hold a flag hill with rifles, a machine gun and two cannons against waves of enemies.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
@@ -10,7 +10,7 @@
 <select id="df" aria-label="Difficulty"><option value="normal" selected>普通 · Normal</option><option value="hard">困难 · Hard</option><option value="extreme">极限 · Extreme</option></select><button id="go">开始游戏 Start game</button><button id="achBtn" type="button">成就 Achievements</button><section id="achPanel" hidden><h2>FIELD RECORD · 战地勋章</h2><p class="ach-sub">SERVICE RECORD / CAMPAIGN HONOURS</p><div class="ach-total"><strong>0 / 7</strong><div class="ach-track"><i style="width:0%"></i></div></div><div id="achList"></div><p id="achHint"></p></section></div>
 <div id="end" hidden></div>
 <section id="settings" aria-label="Game settings"><h2>SETTINGS / 设置</h2>
-<div class="setting-row"><label for="gx">画质 Graphics</label><select id="gx"><option value="0">低 Low</option><option value="1">中 Medium</option><option value="2" selected>高 High</option></select><span class="setting-value" id="gxVal">High</span></div><div class="setting-row"><label for="showRoster">敌军名单 Enemy roster</label><label class="switch-label"><input id="showRoster" type="checkbox" checked> 显示 Show</label></div><div class="setting-row"><label for="testSkip">测试工具 Test tool</label><label class="switch-label"><input id="testSkip" type="checkbox" checked> 按 N 跳过当前波 Press N to skip wave</label></div><div class="setting-row"><label for="gore">血腥 Gore</label><select id="gore"><option value="1">开 On</option><option value="0">关 Off</option></select></div>
+<div class="setting-row"><label for="gx">画质 Graphics</label><select id="gx"><option value="0">低 Low</option><option value="1">中 Medium</option><option value="2" selected>高 High</option></select><span class="setting-value" id="gxVal">High</span></div><div class="setting-row"><label for="showRoster">敌军名单 Enemy roster</label><label class="switch-label"><input id="showRoster" type="checkbox" checked> 显示 Show</label></div><div class="setting-row"><label for="gore">血腥 Gore</label><select id="gore"><option value="1">开 On</option><option value="0">关 Off</option></select></div>
 <div class="setting-row"><label for="vol">音效 Sound</label><input id="vol" type="range" min="0" max="10" value="4"><span class="setting-value" id="volVal">4/10</span></div>
 <div class="setting-row"><label for="mus">音乐 Music</label><input id="mus" type="range" min="0" max="10" value="3"><span class="setting-value" id="musVal">3/10</span></div>
 <button id="res" hidden>Resume / 继续</button></section>

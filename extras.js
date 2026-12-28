@@ -1,5 +1,5 @@
 // v1.1.3: saved stats, achievements, leaderboard, pause menu, touch controls, and test helpers.
-const VERSION='2.0.0';
+const VERSION='2.0.1';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const ST=Object.assign({kills:0,wave:0,score:0,minutes:0,seconds:0,games:0,wins:0,deaths:0,shots:0,hits:0},load('fieldStats',{}));
 let board=load('fieldBoard',[]),lastKills=0,shotHits=0,wasDown=false;
