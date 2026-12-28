@@ -1,6 +1,6 @@
 # 守卫前线 · Frontline Defense
 
-Version: **v1.1.3 — Bug Fixes & Gameplay Polish**
+Version: **v1.1.4 — Combat Direction & Tank Balance Fixes**
 
 Flat static web project. Keep every file in the same directory:
 
@@ -27,4 +27,12 @@ Open `index.html` in a modern browser, or publish all files in the repository ro
 The N skip tool is temporary and should be removed before a public release if no longer needed.
 
 
-Version 1.1.3 updates: forward-only player facing and muzzle direction, guaranteed tank appearance after wave 150, expanded Hengyang memorial text, and a larger 2026 cemetery epilogue with the player's and spouse's graves.
+Version 1.1.3 introduced the Hengyang memorial text and 2026 cemetery epilogue. Version 1.1.4 corrects ground/tower aiming behavior and balances tank spawning.
+
+
+## v1.1.4 changes
+- Ground player facing and handheld weapon fire now follow the cursor in either direction.
+- Tower-mounted machine gun and sniper stay forward-facing; their elevation is clamped to the forward half-plane.
+- Removed the duplicate prone sniper weapon animation and aligned muzzle flashes with the mounted weapon barrels.
+- Removed stray player-shot markers and the white cursor crosshair.
+- Tank appearance chance is 5% on waves 100–149, 20% on 150–179, 33% on 180–194, 50% on 195–199, and guaranteed from wave 200 onward.
