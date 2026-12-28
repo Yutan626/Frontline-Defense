@@ -73,7 +73,7 @@ function wave(){
  let w=S.w,n=w<200?Math.min(6+(w/7|0),33):(33+w-200);
  if(w>=50){let c=unit('car',END+200,300+(w-S.startWave)*S.hpStep);c.patrolDir=-1;S.en.push(c)}
  n=Math.round(n*S.ec);for(let i=0;i<n;i++){
-  if(w>150&&R()<.05){let tk=unit('tank',END+160+i*60,500+(w-S.startWave)*S.hpStep);tk.gunnerHp=100;tk.mgCd=1.2;tk.aim=-.25;tk.patrolDir=-1;S.en.push(tk);continue}
+  if(w>150&&i===0){let tk=unit('tank',END+160+i*60,500+(w-S.startWave)*S.hpStep);tk.gunnerHp=100;tk.mgCd=1.2;tk.aim=-.25;tk.patrolDir=-1;S.en.push(tk);continue}
   let r=R(),m=Math.min(.5,.05+w*.0025),t=w>=20&&r<m?'mg':w>=30&&r<m+.14?'nade':w>=40&&r<m+.22?'bomb':r<m+.3?'pistol':w>=40&&r<m+.37?'rocket':w>=40&&r<m+.43?'medic':'rifle',k=R();let e=unit(t,END+i*40,Math.round(120-40*k)+(w-S.startWave)*S.hpStep);e.spd=.7+.7*k;e.role=R()<.25?'push':'flag';e.anchor=HILL+(R()-.5)*240;e.patrolDir=R()<.5?-1:1;S.en.push(e)}
  if(w%5==1||!S.al.length){let k=Math.min(4,2+(w/25|0));for(let i=0;i<k&&S.al.length<20;i++)S.al.push(mk(['rifle','medic','shield','mg','rocket','ammo','nade','rifle','rifle','medic'][S.al.length%10],[60,170,280][i%3]+R()*40))}
  if(!S.al.some(a=>a.type=='engineer')&&S.al.length<20)S.al.push(mk('engineer',BASE+40));
@@ -110,14 +110,14 @@ function epilogue(how){
  let lost=how=='dead'||how=='lost',name=S.name=='Unknown soldier'?'':S.name;
  let died=how=='dead'||how=='sacrifice'||lost&&S.down>0;
  if(lost){EP={i:0,t:0,name,years:'1937',slides:[['lost',['援军从未抵达。','没有人知道你的名字。','上海，沦陷。'],['The reinforcements never came.','No one will remember your name.','Shanghai has fallen.']]]};$('m').hidden=true;cv.style.cursor='pointer';return}
- EP={i:0,t:0,name,years:died?'1915 – 1937':'1915 – 2000',slides:[
+ EP={i:0,t:0,name,years:died?'1915 – 1937':'1915 – 1994',slides:[
   ['line',['1937年 · 上海',lost?'阵地失守了。但你们争取到的每一个小时，都没有白费。':'这道防线，你们守住了。多守一小时，就多一批人活下来。'],['Shanghai, 1937',lost?'The line fell. But every hour you bought mattered.':'You held this line. Every hour meant more lives saved.']],
   ['flee',['防线的身后，是无数的家庭。','他们需要时间离开。'],['Behind the line were families.','They needed time to get away.']],
   ['fallen',['许多守在这里的人，再也没有回家。'],['Many who stood here never went home.']],
   ['memorial',['1937年12月 · 南京','日军占领南京后，对平民和战俘进行了大屠杀。'],['Nanjing, December 1937','After taking the city, Japanese forces massacred civilians and prisoners.']],
   ['taierzhuang',['1938年 · 台儿庄','苦战之后，中国军队取得大捷。抗战远没有结束。'],['Taierzhuang, 1938','After bitter fighting, Chinese forces win a major victory. The war is far from over.']],
   ['railway',['1940年 · 百团大战','八路军在华北破袭铁路和据点。'],['The Hundred Regiments Offensive, 1940','Communist-led forces strike railways and strongholds across north China.']],
-  ['hengyang',['1944年 · 衡阳保卫战','守军被围，苦守四十七天。'],['The Defence of Hengyang, 1944','Surrounded, the defenders hold out for 47 days.']],
+  ['hengyang',['1944年 · 衡阳保卫战','守军被围，苦守四十七天。','正是因为有像你这样的人，守护着这片土地，后人才得以在这里生活。'],['The Defence of Hengyang, 1944','Surrounded, the defenders hold out for 47 days.','People like you defended this land, so generations after you could live here in peace.']],
   ['surrender',['1945年9月9日 · 南京','日本代表在投降书上签字。八年全面抗战，终于结束。'],['Nanjing, 9 September 1945',"Japan's surrender in China is signed. Eight years of war are over."]],
   ['founding',['1949年10月1日','经历内战之后，中华人民共和国成立。'],['1 October 1949',"After a civil war, the People's Republic of China is founded."]],
   ['economy',['从废墟到世界第二大经济体','2010年经济总量超过日本。2021年宣布全面建成小康社会。','2025年，国内生产总值突破140万亿元。'],['From ruins to the second-largest economy','China passed Japan in 2010, and in 2021 declared a "moderately prosperous society".','In 2025, GDP passed 140 trillion yuan.']],
@@ -185,11 +185,27 @@ function scene2(kind,t){
   for(let i=0;i<40;i++)oval((i*97+t*14)%980,(i*61+t*30)%400,3,2,'#d8cfc0')}
  else if(kind=='surrender'){sky('#4a3426','#a98a62','#3a271a');for(let X of[90,260,700,870]){box(X-30,40,60,250,'#6b4a30',0)}flag(455,200,150);
   person(300,300,2,'#4f5a4a','#2a2a24',1);person(390,296,1.9,'#4f5a4a','#2a2a24',1);x.save();x.translate(600,310);x.rotate(-.22);person(0,0,2,'#8a7a42','#4a4224',-1);x.restore();person(700,300,1.8,'#8a7a42','#4a4224',-1);box(235,286,490,22,'#7a4a28');box(260,308,440,70,'#5a341c',0);box(440,272,80,16,'#efe6d0');limb([[492,270],[512,248]],3,'#222')}
- else{sky('#7fb8e8','#f6d9b0','#4f7a3a');for(let i=0;i<12;i++)box(i*85-10,250-i*53%110,48,95+i*53%110,'#8fa3b8',2);limb([[790,340],[790,70]],7,'#8fa3b8');oval(790,235,32,32,'#a9bacb');oval(790,120,19,19,'#a9bacb');
-  box(200,212,130,170,'#b9b6ae',16);box(182,370,166,22,'#8f8c85',4);x.textAlign='center';x.fillStyle='#ffffff';x.font='bold 18px serif';x.fillText(EP.name||'无名战士',265,258,116);x.font='13px serif';x.fillText(EP.name?'抗日将士':'UNKNOWN SOLDIER',265,286,116);x.font='bold 17px serif';x.fillText(EP.years,265,330,116);x.textAlign='left';
-  for(let i=0;i<11;i++){let X=210+i*11,Y=388-i%3*5;limb([[X,Y+10],[X,Y]],1,'#3a6a2a');oval(X,Y,5,5,i%2?'#fff6e0':'#ffd23d')}
-  person(425,400,2.3,'#2f4a6a','#23282e',-1);person(505,402,1.55,'#c4492e','#2f3a55',-1);limb([[442,318],[468,338],[488,340]],6,'#e0ac7c');person(590,400,2.15,'#7a5a8a','#3a2f40',-1,'#1c100b',1);
-  person(695,400,2.15,'#5a5a52','#33302c',-1,'#d8d8d8');limb([[668,322],[650,398]],4,'#6e4423');person(775,400,1.95,'#8a4a52','#3a3034',-1,'#cfcfcf',1)}}
+ else if(kind=='grave'){
+  // A broad Chinese memorial cemetery, with one red star on every grave.
+  sky('#263744','#d8c9ad','#4f783b');
+  for(let i=0;i<15;i++){let X=i*72-18,h=48+(i*31)%48;box(X,238-h,48,h,'#87939a',3);box(X+5,242-h,38,5,'#b4b8b3',1);star(X+24,252-h,5)}
+  for(let i=0;i<12;i++){let X=25+i*82,Y=300+(i%3)*18;box(X,Y-48,38,50,'#a4a49c',4);box(X-4,Y,46,8,'#777b76',2);star(X+19,Y-36,5);if(i%3===0){x.fillStyle='#30302c';x.font='9px serif';x.textAlign='center';x.fillText(['王明','李国强','赵志远','周建华'][i/3|0],X+19,Y-15)}}
+  // Main family grave: the player's fate determines the dates.
+  box(182,178,158,202,'#c3c0b5',15);box(168,372,186,18,'#777c76',4);star(261,205,12);
+  x.textAlign='center';x.fillStyle='#27251f';x.font='bold 18px serif';x.fillText(EP.name||'无名战士',261,250,140);x.font='bold 13px serif';x.fillText(EP.name?'抗日将士':'UNKNOWN SOLDIER',261,278,140);x.font='bold 19px serif';x.fillText(EP.years,261,326,140);x.textAlign='left';
+  // Wife's grave beside his.
+  box(365,228,108,148,'#b8b7ae',12);box(354,370,130,16,'#777c76',4);star(419,250,9);x.textAlign='center';x.fillStyle='#292720';x.font='bold 13px serif';x.fillText('陈燕',419,292);x.font='11px serif';x.fillText('CHEN YAN',419,314);x.font='bold 14px serif';x.fillText('1916 – 1998',419,343);x.textAlign='left';
+  // Flowers at the base of both stones.
+  for(let i=0;i<15;i++){let X=178+i*19,Y=391-(i%3)*4;limb([[X,Y+8],[X,Y-2]],2,'#356b35');oval(X,Y-3,4,4,i%2?'#fff5df':'#e9c94a')}
+  // Descendants stand respectfully by the graves. The child's reach is shortened.
+  person(570,405,2.05,'#2f4a6a','#23282e',1);person(635,405,1.45,'#c4492e','#2f3a55',1);
+  limb([[583,332],[602,345]],5,'#e0ac7c');limb([[602,345],[612,348]],4,'#e0ac7c');
+  person(720,405,2.0,'#7a5a8a','#3a2f40',1,'#1c100b',1);
+  person(815,405,2.0,'#5a5a52','#33302c',1,'#d8d8d8');limb([[795,330],[784,390]],4,'#6e4423');
+  person(885,405,1.85,'#8a4a52','#3a3034',1,'#cfcfcf',1);
+  // Small red-star memorial markers continue into the distance.
+  x.fillStyle='#d9d3c7';x.font='10px serif';x.textAlign='center';x.fillText('英烈长存 · IN HONOUR OF THE FALLEN',480,438);x.textAlign='left';
+ }else{sky('#7fb8e8','#f6d9b0','#4f7a3a');} }
 function bubble(a,zh,en,X,Y){if(a<=0)return;x.globalAlpha=Math.min(1,a);box(X-190,Y,380,58,'#1a120eee',10);x.textAlign='center';x.fillStyle='#fff';x.font='bold 20px serif';x.fillText(zh,X,Y+25,360);x.font='14px serif';x.fillText(en,X,Y+47,360);x.globalAlpha=1}
 function drawEpilogue(dt){
  EP.t+=dt;let last=EP.i==EP.slides.length-1;if(!last&&EP.t>EPLEN){EP.i++;EP.t=0;last=EP.i==EP.slides.length-1}
@@ -256,16 +272,16 @@ function shoot(){
  let s=S,p=s.p,mg=s.use=='mg'||s.use=='tower'&&p.h<150,sn=s.use=='tower'&&!mg,g=GUNS[s.gun],auto=mg||!s.use&&(s.gun==1||s.gun==7);
  if(s.cd>0||mg&&s.hot||s.use&&!mg&&!sn||!s.use&&s.rl)return;
  if(!s.use&&s.gun==8){if(!s.ammo[8])return reload();s.ammo[8]--;s.cd=3;s.flash=.14;
-   p.face=mouse.x<p.x?-1:1;let ox=p.x+p.face*26,oy=gy(p.x)-p.h-46,a=Math.atan2(mouse.y-oy,mouse.x-ox)+sway(),v=Math.max(350,Math.min(800,Math.hypot(mouse.x-ox,mouse.y-oy)*1.2));
+   p.face=1;let ox=p.x+26,oy=gy(p.x)-p.h-46,aimX=Math.max(mouse.x,ox+1),a=Math.max(-Math.PI/2,Math.min(Math.PI/2,Math.atan2(mouse.y-oy,aimX-ox)+sway())),v=Math.max(350,Math.min(800,Math.hypot(aimX-ox,mouse.y-oy)*1.2));
    s.nades.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,list:'en',d:150,fuse:4,kind:0,t:0,rk:1,big:1,g:420,me:1});beep(80,.5);return}
  if(!s.use&&s.gun==2){if(!s.ammo[2])return reload();s.ammo[2]-=2;s.cd=1;s.flash=.1;beep(55,.35);
-  let X=p.x+p.face*Math.max(100,Math.min(600,Math.abs(mouse.x-p.x)+sway()+(s.rain?(R()-.5)*.025:0)*900));for(let o of[-30,30]){lob(p.x+p.face*30,gy(p.x)-p.h-36,X+o,'en',75,1.8);S.nades[S.nades.length-1].me=1}return}
+  p.face=1;let X=p.x+Math.max(100,Math.min(600,Math.max(0,mouse.x-p.x)+sway()+(s.rain?(R()-.5)*.025:0)*900));for(let o of[-30,30]){lob(p.x+p.face*30,gy(p.x)-p.h-36,X+o,'en',75,1.8);S.nades[S.nades.length-1].me=1}return}
  if(!s.use){if(!s.ammo[s.gun])return reload();s.ammo[s.gun]--}
  if(mg&&(s.heat+=s.weather=='hot'?4.9:3.5)>=100){s.hot=true;say('Machine gun overheated')}
  s.cd=mg?.13:sn?3:g.cd;if(!s.use&&s.gun==5){s.burst=(s.burst||3)-1;if(s.burst)s.cd=.07}if(sn){beep(45,.9);tone(140,1.3,$('vol').value/60+.001,'sawtooth',30);setTimeout(()=>beep(30,.8),260)}else if(!mg&&s.gun==6){beep(60,.2);tone(180,.18,(+$('vol').value/10)*.1+.001,'square',60)}else if(!mg&&s.gun==7)beep(330,.03);else beep(auto?130:s.gun>=3?220:90);
- let ox=p.x,oy=gy(p.x)-p.h-30;s.flash=.07;if(s.use=='tower'){ox=p.x+p.face*(sn?52:48);oy=gy(p.x)-p.h-(sn?14:26)}casing(ox-p.face*(s.use=='tower'?22:-6),oy-4,p.face);p.face=mouse.x<ox?-1:1;
+ p.face=1;let ox=p.x+24,oy=gy(p.x)-p.h-30;s.flash=.07;if(s.use=='tower'){ox=p.x+ (sn?52:48);oy=gy(p.x)-p.h-(sn?14:26)}casing(ox-(s.use=='tower'?22:-6),oy-4,1);
  let wSpread=(s.weather=='rain'||s.weather=='snow')?(R()-.5)*.035:0;
- let a=Math.atan2(mouse.y-oy,mouse.x-ox)+(auto&&!s.aim?(R()-.5)*.04:0)+sway()+wSpread,used=new Set(),mult=1;
+ let aimX=Math.max(mouse.x,ox+1),a=Math.max(-Math.PI/2,Math.min(Math.PI/2,Math.atan2(mouse.y-oy,aimX-ox)+(auto&&!s.aim?(R()-.5)*.04:0)+sway()+wSpread)),used=new Set(),mult=1;
  for(let[x0,y0,X,Y]of trace(ox,oy,Math.cos(a),Math.sin(a),sn?2000:900)){
   let L=Math.hypot(X-x0,Y-y0)||1,dx=(X-x0)/L,dy=(Y-y0)/L,hits=[];
   for(let e of s.en)if(!used.has(e)){
@@ -545,7 +561,7 @@ function draw(){
  let s=S,p=s.p,q=+$('gx').value,z=s.use=='tower'?(s.towerFloor===2?(s.aim?.495:.54):.8):1.22,now=performance.now();if(s.weather=='rain'||s.weather=='snow')z*=1.08;
  s.z+=((s.arr?1:z)-s.z)*.1;if(msx<400)s.look=-1;else if(msx>560)s.look=1;
  if(!s.arr)s.cam+=(Math.max(0,Math.min(END-960/s.z,p.x-(s.look<0?(s.aim&&s.towerFloor===2&&s.use=='tower'?710:640):(s.aim&&s.use=='tower'&&s.towerFloor===2?250:320))/s.z))-s.cam)*.08;
- if(s.arr)s.cam+=(s.arr.left-s.cam)*.08;const yOff=s.use=='tower'?300-s.z*(gy(p.x)-p.h):360*(1-s.z);s.yOff=yOff;mouse.x=msx/s.z+s.cam;mouse.y=(msy-yOff)/s.z;p.face=mouse.x<p.x?-1:1;
+ if(s.arr)s.cam+=(s.arr.left-s.cam)*.08;const yOff=s.use=='tower'?300-s.z*(gy(p.x)-p.h):360*(1-s.z);s.yOff=yOff;mouse.x=msx/s.z+s.cam;mouse.y=(msy-yOff)/s.z;p.face=1;
  let sky=x.createLinearGradient(0,0,0,360);sky.addColorStop(0,'#c9321a');sky.addColorStop(.55,'#f4702a');sky.addColorStop(1,'#fbb45c');x.fillStyle=q?sky:'#ee7030';x.fillRect(0,0,960,450);
  if(q){let h=(s.clock%240)/240,moon=h>=.5,k=moon?(h-.5)*2:h*2,X=80+k*800,Y=250-Math.sin(k*Math.PI)*200;
   let g=x.createRadialGradient(X,Y,8,X,Y,moon?70:120);g.addColorStop(0,moon?'#f4f7ff':'#fff3b0');g.addColorStop(.25,moon?'#c8d6ffaa':'#ffd96acc');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(X-120,Y-120,240,240);
