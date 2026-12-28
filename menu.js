@@ -1,14 +1,14 @@
 // Menu pages, field guide and persistent enemy roster.
-const PER_PAGE=8;
+const PER_PAGE=12;
 let view='main',achPage=0;
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const page=el('div');page.id='page';$('m').append(page);
 const back=el('button','back','← 返回 Back');back.onclick=()=>open_('main');$('m').prepend(back);
 
-$('start').append(el('div','ver','v1.1.2'));
+$('start').append(el('div','ver','v'+VERSION));
+{const df=$('df'),mpNote=el('div','mp-note','多人联机推荐 · 敬请期待  Multiplayer recommended · Coming soon');mpNote.style.cssText='font-size:11px;color:#e5b44d;margin:-2px 0 4px 4px;display:none';for(const o of df.options)if(o.value==='hard'||o.value==='extreme')o.textContent+='  (多人推荐 · 敬请期待 / Co-op coming soon)';df.after(mpNote);const syncMp=()=>mpNote.style.display=(df.value==='hard'||df.value==='extreme')?'block':'none';df.addEventListener('change',syncMp);syncMp()}
 const nav=el('nav');$('start').append(nav);
 for(const[v,t]of[['ach','🏅 成就 Achievements'],['stats','📊 统计 Stats'],['board','🏆 排行榜 Leaderboard'],['settings','⚙ 设置 Settings'],['howto','📖 游戏说明 How to play'],['credits','★ 制作 Credits']]){const b=el('button','',t);b.onclick=()=>open_(v);nav.append(b)}
-const test=el('label','testrow');const box_=el('input');box_.type='checkbox';box_.id='test';test.append(box_,' 测试 Test: start at wave 199 (nothing is saved)');$('start').append(test);
 
 function open_(v){view=v;if(v=='ach')achPage=0;render();$('m').scrollTop=0}
 function cards(list){const g=el('div','grid');for(const[a,b]of list){const c=el('div','card');c.append(el('small','',a),el('strong','',b));g.append(c)}return g}
@@ -21,9 +21,10 @@ function render(){
    const meter=el('progress');meter.max=max;meter.value=ok?max:Math.min(v,max);c.append(el('strong','',(ok?'🏅 ':'🔒 ')+n),el('small','',d),meter);g.append(c)}
   const nav_=el('div','pager'),prev=el('button','','‹ 上一页'),next=el('button','','下一页 ›'),pages=Math.ceil(ACH.length/PER_PAGE);
   prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);prev.disabled=!achPage;next.disabled=achPage==pages-1;nav_.append(prev,el('span','',`${achPage+1} / ${pages}`),next);page.append(g,nav_)}
- if(view=='stats'){title('统计 Stats');page.append(cards([['战斗 Battles',ST.games],['胜利 Wins',ST.wins],['全队击杀 Team kills',ST.kills],['阵亡 Deaths',ST.deaths],['最高波数 Best wave',ST.wave],['最高分 Best score',ST.score],['游玩 Minutes',ST.minutes],['命中率 Accuracy',(ST.shots?Math.min(100,Math.round(ST.hits/ST.shots*100)):0)+'%']]))}
- if(view=='board'){title('排行榜 Leaderboard');if(!board.length)page.append(el('p','','还没有记录 No battles finished yet'));else page.append(cards(board.map((r,i)=>[`#${i+1} · ${r.mode}`,`${r.name} · 第${r.wave}波 · ${r.score}`])))}
- if(view=='credits'){title('制作 Credits');page.append(cards([['版本 Version',VERSION],['游戏设计 Game design','Yutan626'],['协助开发 Built with help from','Claude (AI)']]))}
+ const fmt=n=>n>=1e9?(n/1e9).toFixed(1).replace(/\.0$/,'')+'b':n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'m':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(Math.floor(n));
+ if(view=='stats'){title('统计 Stats');page.append(cards([['战斗 Battles',fmt(ST.games)],['胜利 Wins',fmt(ST.wins)],['全队击杀 Team kills',fmt(ST.kills)],['阵亡 Deaths',fmt(ST.deaths)],['最高波数 Best wave',Math.min(222,ST.wave)],['最高分 Best score',fmt(ST.score)],['游玩 Minutes',fmt(ST.minutes)],['命中率 Accuracy',(ST.shots?Math.min(100,Math.round(ST.hits/ST.shots*100)):0)+'%']]))}
+ if(view=='board'){title('排行榜 Leaderboard');if(!board.length)page.append(el('p','','还没有记录 No battles finished yet'));else page.append(cards(board.map((r,i)=>[`#${i+1} · ${r.mode}`,`${r.name} · 第${Math.min(222,r.wave)}波 · ${fmt(r.score)}`])))}
+ if(view=='credits'){title('制作 Credits');page.append(cards([['版本 Version',VERSION],['游戏设计 Game design','Yutan626'],['协助开发 Built with help from','Claude (AI) & Gemini (AI)']]))}
  if(view=='howto'){
   title('战场手册 · FIELD GUIDE');
   page.append(el('p','guide-intro','A quick field guide. Learn the basics, then get back to holding the line.'));
@@ -41,7 +42,7 @@ $('m').addEventListener('wheel',e=>{if(view=='ach'&&!on){e.preventDefault();turn
 addEventListener('keydown',e=>{if(on)return;if(e.key=='Escape'&&view!='main')open_('main');if(view=='ach'&&e.key=='ArrowRight')turn(1);if(view=='ach'&&e.key=='ArrowLeft')turn(-1)});
 
 // which screen is showing
-function syncView(){const v=on?'pause':!$('end').hidden?'end':view;if($('m').dataset.v!==v)$('m').dataset.v=v;if(on||!$('end').hidden)view='main'}
+function syncView(){if(EP){$('m').hidden=true;return}const v=on?'pause':!$('end').hidden?'end':view;if($('m').dataset.v!==v)$('m').dataset.v=v;if(on||!$('end').hidden)view='main'}
 
 // Keep the original quiet title screen. No animated shooting background.
 requestAnimationFrame(function tick(){syncView();updateRoster();requestAnimationFrame(tick)});
@@ -54,18 +55,12 @@ roster.append(el('div','roster-kicker','FIELD INTEL · 战场情报'),el('strong
 $('w').append(roster);
 function updateRoster(){
  const toggle=$('showRoster');if(!toggle||!toggle.checked){roster.hidden=true;return}
- if(!on||paused||!S||S.arr||S.age>2){roster.hidden=true;return}
+ if(!on||paused||!S||S.arr||S.age>3){roster.hidden=true;return}
  roster.hidden=false;const w=S.w,units=[
-  [1,'步枪兵','Rifleman'],[1,'手枪兵','Pistol soldier'],[20,'机枪手','Machine gunner'],[30,'掷弹兵','Grenadier'],[40,'火箭兵','Rocketeer'],[40,'医疗兵','Medic'],[40,'敢死兵','Charger'],[50,'自杀车','Suicide car'],[151,'坦克','Tank']
+  [1,'步枪兵','Rifleman'],[1,'手枪兵','Pistol soldier'],[15,'机枪手','Machine gunner'],[25,'掷弹兵','Grenadier'],[40,'号角手','Horn soldier'],[50,'医疗兵','Medic'],[60,'火箭兵','Rocketeer'],[70,'敢死兵','Charger'],[80,'盾牌兵','Shield soldier'],[90,'自杀车','Suicide car'],[100,'运兵车','Transport truck'],[100,'坦克','Tank']
  ].filter(u=>w>=u[0]);
  roster.querySelector('.roster-wave').textContent='WAVE '+w;
  const list=roster.querySelector('.roster-list');list.textContent='';for(const[,zh,en]of units){const li=el('li');li.append(el('span','roster-dot','•'),el('span','',zh+'  '+en));list.append(li)}
 }
-
-
-
-// a test run skips the story and goes straight into the battle
-const oldGo=$('go').onclick;
-$('go').onclick=()=>{if($('test').checked)seen=true;oldGo()};
 
 render();updateRoster();
