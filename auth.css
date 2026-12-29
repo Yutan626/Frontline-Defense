@@ -1,0 +1,16 @@
+/* =========================================================
+   LOGIN PANEL STYLES
+   Match the game's dark military theme (#140a06, #ffd27c)
+   ========================================================= */
+
+/* Main login/signup popup container */
+#authPanel {}
+
+/* Username and password text boxes */
+#authPanel input {}
+
+/* Submit, Sign Up, and Close buttons */
+#authPanel button {}
+
+/* Red warning text for invalid login/signup attempts */
+#authError {}

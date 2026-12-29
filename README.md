@@ -1,5 +1,15 @@
 # 守卫前线 · Frontline Defense
 
+守卫前线 · Frontline Defense
+
+Version: v2.1.0 — Authentication Scaffolding & Mine Fixes
+
+v2.1.0 Changes
+
+• Authentication & Cloud Save Structure: Added placeholder scaffolding (auth.js, auth-config.js, auth.css) linked in index.html for upcoming account sign-up, login, and cloud progress sync (fieldStats, fieldAch, fieldBoard).
+• Sapper Trap Fix: Landmine kills against enemy transport trucks now properly count toward the Sapper Trap achievement, while non-mine explosions no longer trigger false counts.
+• File Structure: Added auth.js, auth-config.js, and auth.css to the root directory.
+
 Version: **v2.0.0 — Combat Direction & Tank Balance Fixes**
 
 守卫前线 Hold the Line — v2.0.0 Changelog

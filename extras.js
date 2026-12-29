@@ -1,5 +1,5 @@
-// v1.1.3: saved stats, achievements, leaderboard, pause menu, touch controls, and test helpers.
-const VERSION='2.0.1';
+// v2.0.2: saved stats, achievements, leaderboard, pause menu, touch controls, and test helpers.
+const VERSION='2.1.0';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const ST=Object.assign({kills:0,wave:0,score:0,minutes:0,seconds:0,games:0,wins:0,deaths:0,shots:0,hits:0},load('fieldStats',{}));
 let board=load('fieldBoard',[]),lastKills=0,shotHits=0,wasDown=false;
@@ -48,6 +48,11 @@ let waveShots=0,everDownRun=false;
 const oldShoot=shoot;
 shoot=function(){const before=S.cd;shotHits=0;oldShoot();if(S.cd>before){ST.shots++;waveShots++;if(S.use=='tower'&&S.towerFloor===2){if(shotHits>=6)award('pierce5');if(shotHits>=11)award('pierce10')}}};
 
+// remember when a blast comes from a landmine (the only one with a vehicle bonus)
+let mineBlast=false;
+const oldBlast=blast;
+blast=function(X,r,d,list,f,vehMult){const was=mineBlast;mineBlast=vehMult>1;oldBlast(X,r,d,list,f,vehMult);mineBlast=was};
+
 const oldHurt=hurt;
 hurt=function(e,d,explosive){
  const wasAlive=e.hp>0,wasGunner=e.type=='tank'&&e.gunnerHp>0;
@@ -59,7 +64,7 @@ hurt=function(e,d,explosive){
   if(!explosive&&S.mcd>.85)ST.melee=(ST.melee||0)+1;
   if(explosive&&isC(S.use))ST.cannonKills=(ST.cannonKills||0)+1;
   if(explosive&&!isC(S.use)&&S.pow==null&&S.nades.length)ST.nadeKills=(ST.nadeKills||0)+1;
-  if(explosive&&(e.type=='tank'||e.type=='car')&&S.mines.length===0)ST.mineVeh=(ST.mineVeh||0)+1;
+  if(mineBlast&&(e.type=='tank'||e.type=='car'||e.type=='truck'))ST.mineVeh=(ST.mineVeh||0)+1;
  }
 };
 
