@@ -1,6 +1,10 @@
 const VERSION='2.3.0';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const ST=Object.assign({kills:0,wave:0,score:0,minutes:0,seconds:0,games:0,wins:0,deaths:0,shots:0,hits:0},load('fieldStats',{}));
+const ST=Object.assign({kills:0,wave:1,score:0,minutes:0,seconds:0,games:0,wins:0,deaths:0,shots:0,hits:0,coins:0,owned:['m0','s6','t0']},load('fieldStats',{}));
+if(!Array.isArray(ST.owned))ST.owned=['m0','s6','t0'];
+for(const d of['m0','s6','t0'])if(!ST.owned.includes(d))ST.owned.push(d);
+
+
 let board=load('fieldBoard',[]),lastKills=0,shotHits=0,wasDown=false;
 
 // achievements
@@ -38,10 +42,10 @@ Object.assign(own,nuanced);
 const oldProgress=achProgress;
 achProgress=k=>own[k]?[ST[own[k][0]]||0,own[k][1]]:oldProgress(k);
 let achToast=null;
-const oldAward=award;award=function(k){if(!S||!S.test){const had=AP.got.includes(k);oldAward(k);if(!had&&AP.got.includes(k)){const item=ACH.find(a=>a[0]===k);if(item)achToast={title:item[1],desc:item[2],t:4}}}};
+const oldAward=award;award=function(k){if(!S||!S.test){const had=AP.got.includes(k);oldAward(k);if(!had&&AP.got.includes(k)){ST.coins=Math.max(0,(ST.coins||0)+100);save('fieldStats',ST);if(typeof mark==='function')mark();const item=ACH.find(a=>a[0]===k);if(item)achToast={title:item[1]+' (+100 🪙)',desc:item[2],t:4}}}};
 function checkAch(){for(const k in own)if((ST[own[k][0]]||0)>=own[k][1])award(k)}
 
-const EX={hit(e,mg){ST.hits++;shotHits++;if(mg&&Math.random()<.06){if(!e.burn)ST.burns=(ST.burns||0)+1;e.burn=3}}};
+const EX={hit(e,mg){ST.hits++;shotHits++;if(mg&&Math.random()<.06){if(!e.burn)ST.burns=(ST.burns||0)+1;e.burn=S?.weather=='hot'?5.5:3}}};
 
 let waveShots=0,everDownRun=false;
 const oldShoot=shoot;
@@ -55,9 +59,13 @@ blast=function(X,r,d,list,f,vehMult){const was=mineBlast;mineBlast=vehMult>1;old
 const oldHurt=hurt;
 hurt=function(e,d,explosive){
  const wasAlive=e.hp>0,wasGunner=e.type=='tank'&&e.gunnerHp>0;
+ if(mineBlast&&e.type=='tank')e.treadSlow=6;
  oldHurt(e,d,explosive);
  if(wasGunner&&e.gunnerHp<=0)ST.tankGunners=(ST.tankGunners||0)+1;
  if(wasAlive&&e.hp<=0&&S.en.includes(e)){
+  const reward=e.type=='tank'?60:e.type=='openTruck'?35:(e.type=='car'||e.type=='truck')?30:5;
+  ST.coins=Math.max(0,(ST.coins||0)+reward);
+  if(typeof syncWeaponLabels==='function')syncWeaponLabels();
   if(e.type=='tank')ST.tanks=(ST.tanks||0)+1;
   if(S.blind>0)award('blindshot');
   if(!explosive&&S.mcd>.85)ST.melee=(ST.melee||0)+1;
@@ -65,6 +73,7 @@ hurt=function(e,d,explosive){
   if(explosive&&!isC(S.use)&&S.pow==null&&S.nades.length)ST.nadeKills=(ST.nadeKills||0)+1;
   if(mineBlast&&(e.type=='tank'||e.type=='car'||e.type=='truck'))ST.mineVeh=(ST.mineVeh||0)+1;
  }
+
 };
 
 const oldPop=pop;

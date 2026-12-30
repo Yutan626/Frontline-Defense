@@ -5,49 +5,6 @@ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className
 const page=el('div');page.id='page';$('m').append(page);
 const back=el('button','back',L('← 返回','← Back'));back.onclick=()=>open_('main');$('m').prepend(back);
 
-function reorderArmory(){
- const order=[['m0','m2','m1','m8','m7','m10'],['s6','s3','s5','s4','s9'],['t0','t2','t1','t3','t4']];
- document.querySelectorAll('#arm .grp').forEach((grp,rowIdx)=>{
-  if(!order[rowIdx])return;
-  const btns={};
-  grp.querySelectorAll('button[data-g]').forEach(b=>{btns[b.dataset.g]=b});
-  if(rowIdx===0&&!btns.m10){
-   const snBtn=document.createElement('button');
-   snBtn.type='button';
-   snBtn.dataset.g='m10';
-   if(typeof bindArmBtn==='function')bindArmBtn(snBtn);
-   btns.m10=snBtn;
-  }
-  order[rowIdx].forEach(code=>{if(btns[code])grp.append(btns[code])});
- });
-}
-
-function syncWeaponLabels(){
- reorderArmory();
- const bw=typeof bestWave==='function'?bestWave():0;
- document.querySelectorAll('#arm button').forEach(b=>{
-  const g=b.dataset.g||'',n=+g.slice(1);
-  if(g==='r'){
-   b.innerHTML=`<span class="w-name">${L('补给弹药','Resupply')}</span>`;
-   return;
-  }
-  const req=typeof reqWave==='function'?reqWave(g):1;
-  const locked=g&&bw<req;
-  const equipped=!locked&&typeof S!=='undefined'&&S&&((g[0]==='m'&&n===S.prim)||(g[0]==='s'&&n===S.side)||(g[0]==='t'&&n===S.thr));
-  let name='';
-  if((g[0]==='m'||g[0]==='s')&&GUNS[n])name=GUNS[n].n;
-  else if(g[0]==='t'&&THR_DATA[n])name=L(THR_DATA[n][0],THR_DATA[n][1]);
-  const badge=locked?`🔒 W${req}`:(equipped?L('已装备','EQUIPPED'):'');
-  b.disabled=locked;
-  b.classList.toggle('locked',locked);
-  b.classList.toggle('on',equipped);
-  b.innerHTML=badge?`<div class="w-top"><span class="w-name">${name}</span><span class="w-badge">${badge}</span></div>`:`<span class="w-name">${name}</span>`;
- });
- document.querySelectorAll('#arm .grp b').forEach((b,i)=>{
-  b.textContent=[L('主武器','Main'),L('副武器','Sidearm'),L('投掷物','Throwable')][i]||b.textContent;
- });
-}
-
 function syncSettingsLang(){
  const st=$('settings');if(!st)return;
  const h2=st.querySelector('h2');if(h2)h2.textContent=L('设置 · SETTINGS','SETTINGS');
@@ -74,8 +31,9 @@ function applyLang(){
  back.textContent=L('← 返回','← Back');
  if($('go'))$('go').textContent=L('开始游戏','Start Game');
  const h1=$('start')?.querySelector('h1'),p=$('start')?.querySelector('p');
- if(h1)h1.textContent=L('守卫前线','Hold the Line');
+ if(h1)h1.textContent=L('守卫前线','Frontline Defense');
  if(p)p.textContent=L('坚守高地，直到主力部队抵达。','Hold the hill until the main force arrives.');
+ if($('nm'))$('nm').placeholder=L('输入你的名字','Your name');
  const df=$('df');
  if(df){
   const opts={normal:L('普通','Normal'),hard:L('困难 (多人推荐 · 敬请期待)','Hard (Co-op coming soon)'),extreme:L('极限 (多人推荐 · 敬请期待)','Extreme (Co-op coming soon)')};
@@ -86,7 +44,7 @@ function applyLang(){
   const map={ach:L('🏅 成就','🏅 Achievements'),stats:L('📊 统计','📊 Stats'),board:L('🏆 排行榜','🏆 Leaderboard'),settings:L('⚙ 设置','⚙ Settings'),howto:L('📖 游戏说明','📖 How to Play'),credits:L('★ 制作','★ Credits')};
   if(map[b.dataset.v])b.textContent=map[b.dataset.v];
  });
- syncWeaponLabels();
+ if(typeof syncWeaponLabels==='function')syncWeaponLabels();
  syncSettingsLang();
  render();
 }
@@ -189,7 +147,7 @@ function updateRoster(){
  const toggle=$('showRoster');if(!toggle||!toggle.checked){roster.hidden=true;return}
  if(!on||paused||!S||S.arr||S.age>3){roster.hidden=true;return}
  roster.hidden=false;const w=S.w,units=[
-  [1,'步枪兵','Rifleman'],[1,'手枪兵','Pistol soldier'],[15,'机枪手','Machine gunner'],[25,'掷弹兵','Grenadier'],[40,'号角手','Horn soldier'],[50,'医疗兵','Medic'],[60,'火箭兵','Rocketeer'],[70,'敢死兵','Charger'],[80,'盾牌兵','Shield soldier'],[90,'自杀车','Suicide car'],[100,'运兵车','Transport truck'],[100,'坦克','Tank']
+  [1,'步枪兵','Rifleman'],[1,'手枪兵','Pistol soldier'],[15,'机枪手','Machine gunner'],[25,'掷弹兵','Grenadier'],[40,'号角手','Horn soldier'],[50,'医疗兵','Medic'],[60,'火箭兵','Rocketeer'],[70,'敢死兵','Charger'],[80,'盾牌兵','Shield soldier'],[90,'自杀车','Suicide car'],[100,'迫击炮卡车','Mortar truck'],[120,'运兵车','Transport truck'],[140,'坦克','Tank']
  ].filter(u=>w>=u[0]);
  roster.querySelector('.roster-kicker').textContent=L('战场情报','FIELD INTEL');
  roster.querySelector('.roster-title').textContent=L('敌军名单','ENEMY ROSTER');

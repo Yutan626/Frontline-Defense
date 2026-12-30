@@ -15,7 +15,7 @@ input,select,button{font:inherit;background:#30383a;color:#f3eee3;border:1px sol
 #go,#res,#end button{display:block;font-size:22px;background:none;border:0;border-left:4px solid #ffc94d;margin:6px 0}
 #go:hover,#res:hover,#end button:hover{background:#c9793a66}
 button{cursor:pointer}button:focus-visible{outline:3px solid #fff}
-#arm{flex-direction:column;align-items:stretch}.grp{display:grid;grid-template-columns:56px repeat(6,max-content);gap:6px;align-items:center}.grp b{color:#f4c978;display:flex;align-items:center;font-size:13px;letter-spacing:.03em;white-space:nowrap}#arm button.on{background:#c9793a;color:#1d120b;font-weight:700}
+#arm{flex-direction:column;align-items:stretch}.grp{display:grid;grid-template-columns:68px repeat(6,max-content);gap:5px;align-items:center}.grp b{color:#f4c978;display:flex;align-items:center;font-size:12.5px;letter-spacing:.02em;white-space:nowrap}#arm button.on{background:#c9793a;color:#1d120b;font-weight:700}
 @media(max-width:760px){.grp{grid-template-columns:repeat(3,1fr);font-size:10px}.grp b{grid-column:1/-1}}
 #achPanel{width:min(760px,calc(100vw - 52px));max-width:760px!important;margin:14px 0 18px;padding:16px;border:1px solid #8b6740;border-radius:14px;background:linear-gradient(145deg,#201915f5,#101416f5);box-shadow:0 16px 42px #000b,inset 0 1px #d9b16a33}
 #achPanel h2{margin:0 0 5px;color:#f4c978;font:800 20px Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
@@ -121,13 +121,21 @@ nav button{background:linear-gradient(180deg,#2d2018ee,#1c1410ee);border:1px sol
 nav button:hover{background:linear-gradient(180deg,#442f21f5,#2b1d15f5);border-color:#d8a356;transform:translateY(-1px)}
 .back{background:#2b1d15ee;border:1px solid #9c7648;border-radius:8px;padding:7px 14px;font-weight:700;color:#ffd98e;margin-bottom:8px}
 .back:hover{background:#422c1fee;border-color:#ffd27c}
-#arm{bottom:62px;background:linear-gradient(180deg,#221712f5,#130d0af5);border:1px solid #a87f4d;box-shadow:0 10px 28px #000c,inset 0 1px #ffd27c22;padding:8px 12px;border-radius:11px}
+#arm:not([hidden])~#tutorial{bottom:236px}
+#arm{bottom:62px;background:linear-gradient(180deg,#221712f5,#130d0af5);border:1px solid #a87f4d;box-shadow:0 10px 28px #000c,inset 0 1px #ffd27c22;padding:7px 12px 8px;border-radius:11px}
+#arm .arm-coins{display:flex;align-items:center;justify-content:space-between;padding:0 2px 5px;margin-bottom:2px;border-bottom:1px solid #5a432b;font-size:12px}
+#arm .arm-coins span{color:#d8c7a8;font-weight:700;letter-spacing:.03em}
+#arm .arm-coins strong{color:#ffd25a;font-size:14px;font-weight:800}
 #arm button{display:flex;align-items:center;justify-content:center;min-height:34px;padding:6px 10px;background:linear-gradient(180deg,#2e221b,#1f1612);border:1px solid #6e5336;border-radius:7px;transition:background .12s,border-color .12s,transform .1s}
 #arm button:hover:not(:disabled){background:linear-gradient(180deg,#423024,#2b1f18);border-color:#d8a356;transform:translateY(-1px)}
 #arm button.on{background:linear-gradient(180deg,#e5964a,#b56222);border-color:#ffe09e;color:#1a0c05;box-shadow:0 0 10px #e5964a55}
+#arm button.buyable{background:linear-gradient(180deg,#2d2716,#1e1a0e);border-color:#d9a838}
+#arm button.buyable .w-badge{background:#4a3710;color:#ffe07a}
+#arm button.unowned{opacity:.82;background:#1c1613;border-color:#594634}
+#arm button.unowned .w-badge{background:#291f1a;color:#c9b496}
 #arm button.locked,#arm button:disabled{opacity:.52;background:#17120f;border-color:#443424;color:#9c8c74;cursor:not-allowed}
-#arm .w-top{display:flex;align-items:center;justify-content:center;gap:6px}
-#arm .w-name{font-size:13.5px;font-weight:800;line-height:1.2;color:#fff0d4;white-space:nowrap}
+#arm .w-top{display:flex;align-items:center;justify-content:center;gap:5px}
+#arm .w-name{font-size:12.5px;font-weight:800;line-height:1.2;color:#fff0d4;white-space:nowrap}
 #arm button.on .w-name{color:#1a0c05}
 #arm .w-badge{font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:4px;background:#0006;color:#ffd27c;white-space:nowrap}
 #arm button.on .w-badge{background:#1a0c0528;color:#1a0c05}
