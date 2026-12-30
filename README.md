@@ -1,8 +1,22 @@
-# 守卫前线 · Frontline Defense
-
 守卫前线 · Frontline Defense
 
-Version: v2.1.0 — Authentication Scaffolding & Mine Fixes
+Version: v2.3.0 — Weapon Progression, Light Sniper & Single-Language UI
+
+v2.3.0 Changes
+
+• First-Launch Language Selector & Single-Language UI: Added a full-screen English / Simplified Chinese selector on first visit and a live language toggle in Settings (fieldLang), eliminating bilingual overlap across HUD cards, artillery sights, Engineer unit labels, menus, and intro/ending slideshows.
+• WWII Weapon Names & Reordered Armory: Updated weapon and throwable names to fit the 1937 setting (Type 24 Rifle, ZB-26 LMG, Grenade Rifle, AT Launcher, Submachine Gun, Light Sniper, Burst Pistol, Stick Grenade) and organized all three armory rows (Main, Sidearm, Throwable) in progression order.
+• Redesigned Armory Cards & Wave Unlocks: Replaced the old armory grid with compact, readable weapon cards showing equipped state (EQUIPPED / 已装备) and wave unlock milestones (Wave 1 / 20 / 35 / 50 / 75 / 100), persisted across sessions via fieldStats.
+• New Main Weapon — Light Sniper (m10): Added the Sharpshooter's portable scoped rifle (250 body / 480 headshot, 1.15s cooldown, 5-round magazine, 30% bullet penetration), unlocking at Wave 100.
+• Weapon, Throwable & Wave Tempo Rebalance:
+	• Main Weapons: Scaled base DPS progressively (Type 24 Rifle < Grenade Rifle < ZB-26 LMG < Tier 4 Trio), with AT Launcher, Submachine Gun, and Light Sniper balanced around ~215 Base DPS with distinct range/fire-rate trade-offs.
+	• Sidearms: Balanced fast vs. slow pairs (1912 fast light, Deagle slow heavy, Burst Pistol fast strong, Revolver slow strong) while keeping Horn unchanged.
+	• Throwables & Wave Rest: Balanced Stick Grenade, Smoke, Flash, Flame bottle, and Landmine as tactical sidegrades, and tuned average wave rest intervals to 10s (Normal), 5s (Hard), and 2.5s (Extreme).
+• Credits: Updated version to v2.3.0, preserved existing credits (Yutan626, Claude (AI) & Gemini (AI)), and added dum=me and Dread under Playtesters.
+
+v2.2.0 Changes
+
+• Added authentication and cloud-save scaffolding (auth.js, auth-config.js, auth.css) and minor stability fixes.
 
 v2.1.0 Changes
 
@@ -10,9 +24,7 @@ v2.1.0 Changes
 • Sapper Trap Fix: Landmine kills against enemy transport trucks now properly count toward the Sapper Trap achievement, while non-mine explosions no longer trigger false counts.
 • File Structure: Added auth.js, auth-config.js, and auth.css to the root directory.
 
-Version: **v2.0.0 — Combat Direction & Tank Balance Fixes**
-
-守卫前线 Hold the Line — v2.0.0 Changelog
+v2.0.0 — Combat Direction & Tank Balance Fixes
 
 
 New Units, Weapons & Equipment
@@ -28,7 +40,7 @@ Combat, AI & Wave Progression Balance
 
 • Paced Enemy Progression: Machine Gunners (Wave 15), Grenadiers (25), Horn Soldiers (40), Medics (50), Rocketeers (60), Chargers (70), Shield Soldiers (80), Suicide Cars (90), and Tanks + Transport Trucks (100+), with automatic main reinforcement arrival at Wave 222.
 • Weapon & Unit Tuning: Rifle cooldown set to 0.7s (AI riflemen 1.5s); Revolver (65 dmg, 1.0s cd), 9mm Burst (16 dmg), and P50 (9 dmg) buffed; Front Mounted MG aims freely with cursor (25 dmg); Shield Guy HP increased to 300 (+10% stationary resistance); Mines deal +50% damage to vehicles; Tank speed increased to 22 with separated cupola gunner vs. hull hitboxes; Medic healing tuned (8 HP/s aura, 12 HP/s player aura); Engineer speed tuned (135) and charges when enemy capture reaches 75%.
-• Smarter AI & Dynamic Waves: Variable rest intervals between waves centered on each difficulty's average (10–20s Normal, 7–13s Hard, 5–10s Extreme); allies step out of Molotov flame pools; Horn Guys only blow when enemies are within range; 50% Frag / 16.7% Flash, Smoke, Flame ally loadouts.
+• Smarter AI & Dynamic Waves: Variable rest intervals between waves centered on each difficulty's average; allies step out of Molotov flame pools; Horn Guys only blow when enemies are within range; 50% Frag / 16.7% Flash, Smoke, Flame ally loadouts.
 
 UI, Visuals & Performance
 
@@ -37,39 +49,18 @@ UI, Visuals & Performance
 • Title Screen, Settings & Epilogue Polish: Metallic gold title screen, "Multiplayer Recommended · Coming Soon" note on Hard & Extreme, 10-second hold Reset Account bar in Settings, brighter night visibility, crisp bullet trails, flashbang stun indicators (✦), and cleaner 2026 Memorial Grave epilogue rendering.
 • 60 FPS Performance: Eliminated emoji strokeText stalls, throttled localStorage saves, added WebAudio voice limits, and culled off-screen terrain rendering.
 
-Version: **v1.1.4 — Combat Direction & Tank Balance Fixes**
+Project Structure
 
 Flat static web project. Keep every file in the same directory:
+• index.html — page structure and controls
+• style.css — interface and layout
+• game.js — game engine, combat, waves, endings
+• extras.js — achievements, statistics, pause menu, touch controls
+• menu.js — menus, language switcher, armory cards, field guide, enemy roster
+• auth.js, auth-config.js, auth.css — authentication and cloud-save scaffolding
+• battle.mp3 — battle music
+• ending.mp3 — ending music
 
-- `index.html` — page structure and controls
-- `style.css` — interface and layout
-- `game.js` — game engine, combat, waves, endings
-- `extras.js` — achievements, statistics, test helpers
-- `menu.js` — menus, field guide, enemy roster
-- `battle.mp3` — battle music
-- `ending.mp3` — ending music
+Run
 
-## Run
-Open `index.html` in a modern browser, or publish all files in the repository root with GitHub Pages.
-
-## v1.1.3 changes
-- Enemy heavy-unit silhouette: broader belly, unchanged head proportions.
-- Enemy roster stays visible during active waves; toggle it in Settings.
-- Defeat ending now has a short, solemn Shanghai-falls cinematic.
-- Restored the quiet original title screen; removed the animated shooting background.
-- Rebuilt How to Play as a visual field guide with grouped controls and keycaps.
-- Increased the six main-menu option buttons' text size.
-- Temporary test tool: enable **Press N to skip wave** in Settings.
-
-The N skip tool is temporary and should be removed before a public release if no longer needed.
-
-
-Version 1.1.3 introduced the Hengyang memorial text and 2026 cemetery epilogue. Version 1.1.4 corrects ground/tower aiming behavior and balances tank spawning.
-
-
-## v1.1.4 changes
-- Ground player facing and handheld weapon fire now follow the cursor in either direction.
-- Tower-mounted machine gun and sniper stay forward-facing; their elevation is clamped to the forward half-plane.
-- Removed the duplicate prone sniper weapon animation and aligned muzzle flashes with the mounted weapon barrels.
-- Removed stray player-shot markers and the white cursor crosshair.
-- Tank appearance chance is 5% on waves 100–149, 20% on 150–179, 33% on 180–194, 50% on 195–199, and guaranteed from wave 200 onward.
+Open index.html in a modern browser, or publish all files in the repository root with GitHub Pages.

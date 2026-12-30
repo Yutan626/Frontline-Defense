@@ -1,5 +1,4 @@
-// v2.0.2: saved stats, achievements, leaderboard, pause menu, touch controls, and test helpers.
-const VERSION='2.1.0';
+const VERSION='2.3.0';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const ST=Object.assign({kills:0,wave:0,score:0,minutes:0,seconds:0,games:0,wins:0,deaths:0,shots:0,hits:0},load('fieldStats',{}));
 let board=load('fieldBoard',[]),lastKills=0,shotHits=0,wasDown=false;
@@ -121,7 +120,7 @@ const show=lines=>{info.textContent=lines.join('\n')};
 const menuRow=document.createElement("div");$("start").append(menuRow,info);
 make(menuRow,'统计 Stats',()=>show([`战斗 Battles ${ST.games} · 胜利 Wins ${ST.wins}`,`全队击杀 Team kills ${ST.kills} · 阵亡 Deaths ${ST.deaths}`,`最高波数 Best wave ${ST.wave} · 最高分 Best score ${ST.score}`,`游玩 Playtime ${ST.minutes} min`,`命中率 Accuracy ${ST.shots?Math.min(100,Math.round(ST.hits/ST.shots*100)):0}%`]));
 make(menuRow,'排行榜 Leaderboard',()=>show(board.length?board.map((r,i)=>`${i+1}. ${r.name} · wave ${r.wave} · ${r.score} · ${r.mode}`):['还没有记录 No battles finished yet']));
-make(menuRow,'制作 Credits',()=>show(['守卫前线 v'+VERSION,'Game design: Yutan626','Built with help from Claude (AI) & Gemini (AI)']));
+make(menuRow,'制作 Credits',()=>show(['守卫前线 v'+VERSION,'Game design: Yutan626 (Alex)','Playtesters: dum=me & Dread','Built with help from Claude (AI) & Gemini (AI)']));
 
 // pause menu: restart or leave, with a confirm step
 const pm=document.createElement('div');$('settings').append(pm);
