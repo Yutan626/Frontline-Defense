@@ -51,7 +51,7 @@ function syncSettingsLang(){
  st.querySelectorAll('button').forEach(b=>{
   if(b.textContent.includes('Restart')||b.textContent.includes('重新开始'))b.textContent=L('重新开始','Restart');
   else if(b.textContent.includes('Main menu')||b.textContent.includes('Main Menu')||b.textContent.includes('主菜单'))b.textContent=L('主菜单','Main Menu');
-  else if(b.querySelector('span')?.textContent.includes('Reset'))b.querySelector('span').textContent=L('长按 10 秒重置全部账号数据','Hold 10s to Reset Account');
+  else if(b.querySelector('span')?.textContent.match(/Reset|重置/))b.querySelector('span').textContent=L('长按 10 秒重置全部账号数据','Hold 10s to Reset Account');
  });
 }
 
@@ -199,7 +199,7 @@ function render(){
   page.append(cards([
    [L('版本','Version'),VERSION],
    [L('游戏设计','Game Design'),'Yutan626 (Alex)'],
-   [L('测试人员','Playtesters'),'dum=me & Dread'],
+   [L('测试人员','Playtesters'),'Andy Y, ?, Dxnut_, [OG] Dread755 & dum=me'],
    [L('协助开发','Built with help from'),'Claude (AI), Gemini (AI) & ChatGPT (AI)']
   ]));
  }

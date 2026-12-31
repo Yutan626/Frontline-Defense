@@ -1,4 +1,4 @@
-const VERSION='2.5.0';
+const VERSION='2.5.2';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const ST=Object.assign({kills:0,wave:1,score:0,minutes:0,seconds:0,games:0,wins:0,deaths:0,shots:0,hits:0,coins:0,owned:['m0','s6','t0']},load('fieldStats',{}));
 if(!Array.isArray(ST.owned))ST.owned=['m0','s6','t0'];
@@ -57,7 +57,7 @@ tier('wins','Victories','胜利场次',[1,5,10,25]);
  ['nap','Beauty Sleep','忙里偷闲','Rest in the bunker bed for 60 seconds in total','在掩体床铺累计休息 60 秒'],
  ['fell_asleep','Fell Asleep','睡着了','Sleep in the bunker bed for 5 minutes total','在掩体床铺累计睡觉 5 分钟'],
  ['where_is_he','Where Is He?','人去哪了？','Sleep in the bunker bed for 10 minutes total','在掩体床铺累计睡觉 10 分钟'],
- ['rainman','Singin’ in the Rain','雨中鏖战','Defeat 30 enemies in the rain','在雨天击杀 30 名敌人'],
+ ['rainman',"Singin' in the Rain",'雨中鏖战','Defeat 30 enemies in the rain','在雨天击杀 30 名敌人'],
  ['frost','Cold Front','风雪阵地','Defeat 30 enemies in the snow','在雪天击杀 30 名敌人'],
  ['heat','Heatstroke','酷暑血战','Defeat 30 enemies on hot days','在酷暑天气击杀 30 名敌人'],
  ['owl','Night Owl','夜战能手','Defeat 100 enemies at night','在黑夜中击杀 100 名敌人'],
@@ -288,16 +288,17 @@ const pm=document.createElement('div');$('settings').append(pm);
 {const rw=document.createElement('div');rw.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid #5a4633';
  const rb=document.createElement('button');rb.type='button';rb.style.cssText='position:relative;overflow:hidden;width:100%;margin:0;padding:9px 12px;background:#2a1412;border:1px solid #9e352b;color:#ffb4a8;font-weight:700;user-select:none;touch-action:none';
  const fill=document.createElement('div');fill.style.cssText='position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(90deg,#8c1d1d,#d93829);opacity:.75;pointer-events:none';
- const lbl=document.createElement('span');lbl.style.cssText='position:relative;z-index:1';lbl.textContent='长按 10 秒重置全部账号数据 · Hold 10s to Reset Account';
+ const resetIdle=()=>L('长按 10 秒重置全部账号数据','Hold 10s to Reset Account');
+ const lbl=document.createElement('span');lbl.style.cssText='position:relative;z-index:1';lbl.textContent=resetIdle();
  rb.append(fill,lbl);rw.append(rb);$('settings').append(rw);
  let holdT=0,raf=0,lastT=0;
- const stop=()=>{cancelAnimationFrame(raf);holdT=0;fill.style.width='0%';lbl.textContent='长按 10 秒重置全部账号数据 · Hold 10s to Reset Account'};
- const tick=t=>{const dt=Math.min(.1,(t-lastT)/1000);lastT=t;holdT+=dt;const pct=Math.min(100,holdT/10*100);fill.style.width=pct+'%';lbl.textContent=`正在重置 Resetting... ${holdT.toFixed(1)}s / 10.0s`;if(holdT>=10){['fieldStats','fieldAch','fieldBoard','fieldLast'].forEach(k=>localStorage.removeItem(k));location.reload();return}raf=requestAnimationFrame(tick)};
+ const stop=()=>{cancelAnimationFrame(raf);holdT=0;fill.style.width='0%';lbl.textContent=resetIdle()};
+ const tick=t=>{const dt=Math.min(.1,(t-lastT)/1000);lastT=t;holdT+=dt;const pct=Math.min(100,holdT/10*100);fill.style.width=pct+'%';lbl.textContent=L(`正在重置... ${holdT.toFixed(1)}秒 / 10.0秒`,`Resetting... ${holdT.toFixed(1)}s / 10.0s`);if(holdT>=10){['fieldStats','fieldAch','fieldBoard','fieldLast'].forEach(k=>localStorage.removeItem(k));location.reload();return}raf=requestAnimationFrame(tick)};
  rb.addEventListener('pointerdown',e=>{e.preventDefault();rb.setPointerCapture(e.pointerId);lastT=performance.now();raf=requestAnimationFrame(tick)});
  for(const ev of['pointerup','pointercancel','pointerleave'])rb.addEventListener(ev,stop)}
-function quit(){on=false;paused=false;keys={};mouse.d=false;$('arm').hidden=true;$('res').hidden=true;$('end').hidden=true;$('start').hidden=false;$('m').hidden=false;pm.hidden=true;switchMusic('ending')}
+function quit(){try{hornAudio.pause();hornAudio.currentTime=0}catch(e){}on=false;paused=false;keys={};mouse.d=false;$('arm').hidden=true;$('res').hidden=true;$('end').hidden=true;$('start').hidden=false;$('m').hidden=false;pm.hidden=true;switchMusic('ending')}
 const confirmed=(label,fn)=>{let armed=0;const b=make(pm,label,()=>{if(!armed){armed=1;b.textContent='再点一次确认 Click again';setTimeout(()=>{armed=0;b.textContent=label},3000);return}armed=0;b.textContent=label;b.blur();fn()})};
-confirmed('重新开始 Restart',()=>{on=false;paused=false;start()});
+confirmed('重新开始 Restart',()=>{try{hornAudio.pause();hornAudio.currentTime=0}catch(e){}on=false;paused=false;start()});
 confirmed('主菜单 Main menu',quit);
 pm.hidden=true;
 const oldPause=pause;
@@ -307,9 +308,19 @@ $('res').addEventListener('click',()=>pm.hidden=true);
 if(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=900){
  document.body.classList.add('touch');
  const add=(parent,id,cls,html)=>{const n=document.createElement(cls?'button':'div');n.id=id;if(cls){n.type='button';n.className=cls}n.innerHTML=html||'';parent.append(n);return n};
- const rot=add(document.body,'rotateNotice','','<div class="rot-icon">📱</div><h2></h2>');
- rot.style.display='flex';
- setTimeout(()=>{rot.style.display='none'},5000);
+ const rot=add(document.body,'rotateNotice','','<div class="rot-icon">📱</div><h2></h2><p></p>');
+ let rotDismissed=false;
+ const syncRot=()=>{
+  const portrait=innerHeight>innerWidth;
+  rot.querySelector('h2').textContent=L('建议横屏游玩','Best played sideways');
+  rot.querySelector('p').textContent=L('旋转手机获得更宽视野 · 点击任意处忽略','Rotate for a wider view · Tap anywhere to dismiss');
+  rot.style.display=(portrait&&!rotDismissed)?'flex':'none';
+ };
+ rot.addEventListener('pointerdown',()=>{rotDismissed=true;rot.style.display='none'});
+ addEventListener('resize',syncRot);
+ addEventListener('orientationchange',()=>setTimeout(()=>{if(typeof fitCanvas==='function')fitCanvas();syncRot()},150));
+ syncRot();
+
  const pad=add($('w'),'pad','');pad.hidden=true;
  const stick=(id,icon)=>add(pad,id,'',`<div class="joy-base"><div class="joy-knob">${icon}</div></div>`).className='joy-zone';
  stick('joyMove','✥');stick('joyAim','⌖');
@@ -346,16 +357,24 @@ if(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=900
   for(const n of['pointerup','pointercancel'])z.addEventListener(n,e=>{if(e.pointerId===pid)release()});
   sticks.push(release);
  };
- let aiming=false,cannonShot=false;
- const aimAt=(cos,sin)=>{const px=(S.p.x-S.cam)*S.z,py=(gy(S.p.x)-S.p.h-32)*S.z+(S.yOff||0);
-  msx=Math.max(10,Math.min(CW-10,px+cos*220));msy=Math.max(10,Math.min(440,py+sin*220))};
+ let aiming=false,cannonShot=false,moveAimT=0;
+ const aimAt=(cos,sin,ease=.22)=>{
+  const px=(S.p.x-S.cam)*S.z,py=(gy(S.p.x)-S.p.h-32)*S.z+(S.yOff||0);
+  const tx=Math.max(10,Math.min(CW-10,px+cos*220)),ty=Math.max(10,Math.min(440,py+sin*220));
+  msx+=(tx-msx)*ease;
+  msy+=(ty-msy)*ease;
+ };
  bindJoy('joyMove',(nx,ny)=>{
   if(!S)return;
   keys.a=nx<-.25;keys.d=nx>.25;
-  if(!aiming&&!S.use&&(keys.a||keys.d))aimAt(keys.d?1:-1,0);
+  if(!aiming&&!S.use&&(keys.a||keys.d)){
+   const now=performance.now();
+   if(now-moveAimT>180){moveAimT=now;aimAt(keys.d?1:-1,0,.18)}
+  }
   if(ny<-.7){if(!keys.w)onkeydown(ev('KeyW'))}else keys.w=false;
   if(ny>.7){if(!keys.s)onkeydown(ev('KeyS'))}else keys.s=false;
  },()=>{keys.a=keys.d=keys.w=keys.s=false});
+
  bindJoy('joyAim',(nx,ny)=>{
   if(!S)return;aiming=true;const a=Math.atan2(ny,nx);aimAt(Math.cos(a),Math.sin(a));
   const pulling=Math.hypot(nx,ny)>.3;
@@ -367,7 +386,7 @@ if(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=900
 
  let wasActive=false;
  setInterval(()=>{
-  rot.querySelector('h2').textContent=L('请横屏游玩','Turn your phone sideways');
+  syncRot();
   const active=!!(on&&!paused&&S&&!S.arr&&!(S.down>0));
   if(wasActive&&!active){sticks.forEach(f=>f());onkeyup(ev('KeyF'));setShop(false)}
   wasActive=active;pad.hidden=!active;
@@ -396,6 +415,7 @@ document.addEventListener('visibilitychange',()=>{
   if(on&&!paused)pause(true);
   if(typeof battleTrack!=='undefined')battleTrack.pause();
   if(typeof endingTrack!=='undefined')endingTrack.pause();
+  if(typeof hornAudio!=='undefined')hornAudio.pause();
  }else if(typeof musicModeNow!=='undefined'&&musicModeNow){
   const t=musicModeNow==='battle'?battleTrack:endingTrack;
   t.play().catch(()=>{});

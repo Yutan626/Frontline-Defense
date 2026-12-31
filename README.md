@@ -1,5 +1,30 @@
 守卫前线 · Frontline Defense
 
+守卫前线 · Frontline Defense
+
+
+Version: v2.5.2 — Mobile Orientation Fix, War Horn Overhaul, HQ Barracks & Battlefield Atmosphere
+
+v2.5.2 Changes
+
+• Mobile Orientation & Camera Smoothing (extras.js, render.js, game.js, style.css):
+	• Replaced the blind 5-second mobile rotation blocker with a portrait-only, tap-to-dismiss prompt that vanishes automatically when rotated sideways.
+	• Removed the aggressive mobile camera flip and added frame-rate-independent exponential camera smoothing with a movement deadzone for steady zoom and tower transitions.
+	• Eased mobile touch-stick aiming reticle movement to eliminate sudden snapping and added delayed orientation resize handling.
+• War Horn Overhaul & Real Bugle Audio (game.js, render.js, extras.js):
+	• Added real bugle audio (music/horn.mp3), skipping the initial 1.5s silence so the call plays immediately and stopping cleanly on death, pause, or quit.
+	• Reduced War Horn capacity to 10 charges, extended the active buff & blowing duration to match the full bugle call (~13.5s), allowed half-speed movement while blowing without crouching into cover, and added expanding golden soundwave ripples across a 235px squad radius.
+• Explosive Bag, Instant Kill & Wave Pacing Balance (game.js, render.js):
+	• Converted the Explosive Bag (炸药包) into a thrown satchel projectile with a 2.0-second fuse and blinking fuse indicator when thrown within 240px of an enemy.
+	• Tightened the Instant Kill combo window from 2.1s to 1.0s (frame-rate independent), removed remaining-ammo text popups for mines/horns, and triggered immediate next-wave spawns when clearing a wave within 5 seconds.
+	• Added a slight zoom-out when using Steady Aim (Z) with the Light Sniper on foot.
+• HQ Command Bunker, Field Tents & Live Shanghai War Dispatches (render.js, game.js):
+	• Upgraded the Main Base into a reinforced concrete-and-timber HQ Armory bunker with a 2-bunk co-op barracks interior, a mounted 1937 Invasion of Shanghai tactical wall map, and upgraded camo-draped field tents with guy-ropes and a medical tent insignia.
+	• Moved the front sandbag forward past the rear cannon, hid the artificial wave countdown timer, and moved Instant Kill popups above the sleep card.
+	• Synced the in-game calendar midnight directly to the moon cycle and added day-by-day historical Battle of Shanghai news dispatches while resting in the HQ bunk.
+• Background Atmosphere, Localization & Credits (render.js, extras.js, menu.js, upgrades.js):
+	• Added a distant mountain railway with dark tunnel portals and a passing steam train, plus varied-speed patrol planes and occasional aerial dogfights.
+	• Fixed curly-apostrophe spacing in Noto Sans SC, made the 10-second Reset Account button strictly single-language in English and Chinese, and updated Playtesters in Credits (Andy Y, ?, Dxnut_, [OG] Dread755 & dum=me).
 
 Version: v2.5.1 — Mobile Bug
 

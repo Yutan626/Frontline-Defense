@@ -3,7 +3,7 @@ const UP_MAX=5;
 const TEAM_PRICES=[600,1200,2100,3300,5000],FORT_PRICES=[800,1500,2500,3800,5500];
 const UPGRADES=[
  {id:'damage',team:1,ico:'⚔',zh:'全队火力',en:'Team Damage',zd:'全队武器伤害提升',ed:'Your whole team hits harder'},
- {id:'health',team:1,ico:'❤',zh:'全队生命',en:'Team Health',zd:'你与友军最大生命值提升',ed:'Increases you and your team’s max HP'},
+ {id:'health',team:1,ico:'❤',zh:'全队生命',en:'Team Health',zd:'你与友军最大生命值提升',ed:"Increases you and your team's max HP"},
  {id:'reload',team:1,ico:'↻',zh:'全队装填',en:'Team Reload',zd:'全队装填速度加快',ed:'Your whole team reloads faster'},
  {id:'rate',team:1,ico:'⚡',zh:'全队射速',en:'Team Fire Rate',zd:'全队射击速度加快',ed:'Your whole team fires faster'},
  {id:'blastDef',team:1,ico:'🛡',zh:'防爆护甲',en:'Blast Resistance',zd:'全队承受爆炸伤害降低',ed:'Reduces explosive damage taken by your team'},
