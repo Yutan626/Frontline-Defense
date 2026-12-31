@@ -5,25 +5,53 @@ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className
 const page=el('div');page.id='page';$('m').append(page);
 const back=el('button','back',L('← 返回','← Back'));back.onclick=()=>open_('main');$('m').prepend(back);
 
+// Settings: move Enemy Roster to top & turn checkbox into a sleek sliding switch
+let rosterStateSpan=null;
+{
+ const st=$('settings'),box=$('showRoster');
+ if(st&&box){
+  const row=box.closest('.setting-row'),h2=st.querySelector('h2');
+  if(row&&h2)h2.after(row);
+  if(row){
+   row.classList.add('switch-row');
+   const sw=row.querySelector('.switch-label');
+   if(sw){
+    const track=el('span','track');
+    rosterStateSpan=el('span','state',box.checked?L('开','On'):L('关','Off'));
+    sw.textContent='';
+    sw.append(box,track,rosterStateSpan);
+    box.addEventListener('change',()=>{if(rosterStateSpan)rosterStateSpan.textContent=box.checked?L('开','On'):L('关','Off')});
+   }
+  }
+ }
+}
+
 function syncSettingsLang(){
  const st=$('settings');if(!st)return;
  const h2=st.querySelector('h2');if(h2)h2.textContent=L('设置 · SETTINGS','SETTINGS');
- const rowLabels=[L('画质','Graphics'),L('敌军名单','Enemy Roster'),L('血腥','Gore'),L('音效','Sound'),L('音乐','Music')];
- st.querySelectorAll('.setting-row').forEach((r,i)=>{
-  const lbl=r.firstElementChild;if(lbl&&rowLabels[i])lbl.textContent=rowLabels[i];
- });
+ const labelMap={
+  showRoster:L('敌军名单','Enemy Roster'),
+  gx:L('画质','Graphics'),
+  gore:L('血腥','Gore'),
+  vol:L('音效','Sound'),
+  mus:L('音乐','Music')
+ };
+ for(const[id,txt]of Object.entries(labelMap)){
+  const r=$(id)?.closest('.setting-row');
+  if(r&&r.firstElementChild)r.firstElementChild.textContent=txt;
+ }
+ if(setLangBtn&&setLangBtn.parentElement?.firstElementChild)setLangBtn.parentElement.firstElementChild.textContent=L('语言','Language');
+ if(rosterStateSpan&&$('showRoster'))rosterStateSpan.textContent=$('showRoster').checked?L('开','On'):L('关','Off');
  const gx=$('gx');
  if(gx&&gx.options.length>=3){gx.options[0].textContent=L('低','Low');gx.options[1].textContent=L('中','Medium');gx.options[2].textContent=L('高','High')}
  const gore=$('gore');
  if(gore&&gore.options.length>=2){gore.options[0].textContent=L('开','On');gore.options[1].textContent=L('关','Off')}
- const sw=st.querySelector('.switch-label');
- if(sw&&sw.lastChild)sw.lastChild.textContent=' '+L('显示','Show');
  if($('res'))$('res').textContent=L('继续游戏','Resume');
  if(setLangBtn)setLangBtn.textContent=LANG==='en'?'🌐 Language: English → 切换中文':'🌐 语言: 中文 → Switch to English';
  st.querySelectorAll('button').forEach(b=>{
   if(b.textContent.includes('Restart')||b.textContent.includes('重新开始'))b.textContent=L('重新开始','Restart');
-  else if(b.textContent.includes('Main menu')||b.textContent.includes('主菜单'))b.textContent=L('主菜单','Main Menu');
-  else if(b.querySelector('span')?.textContent.includes('Reset Account'))b.querySelector('span').textContent=L('长按 10 秒重置全部账号数据','Hold 10s to Reset Account');
+  else if(b.textContent.includes('Main menu')||b.textContent.includes('Main Menu')||b.textContent.includes('主菜单'))b.textContent=L('主菜单','Main Menu');
+  else if(b.querySelector('span')?.textContent.includes('Reset'))b.querySelector('span').textContent=L('长按 10 秒重置全部账号数据','Hold 10s to Reset Account');
  });
 }
 
@@ -41,15 +69,28 @@ function applyLang(){
  }
  if(mpNote)mpNote.textContent=L('多人联机推荐 · 敬请期待','Multiplayer recommended · Coming soon');
  nav.querySelectorAll('button').forEach(b=>{
-  const map={ach:L('🏅 成就','🏅 Achievements'),stats:L('📊 统计','📊 Stats'),board:L('🏆 排行榜','🏆 Leaderboard'),settings:L('⚙ 设置','⚙ Settings'),howto:L('📖 游戏说明','📖 How to Play'),credits:L('★ 制作','★ Credits')};
-  if(map[b.dataset.v])b.textContent=map[b.dataset.v];
+  const map={
+   ach:['🏅',L('成就','Achievements')],
+   stats:['📊',L('统计','Stats')],
+   board:['🏆',L('排行榜','Leaderboard')],
+   settings:['⚙',L('设置','Settings')],
+   howto:['📖',L('游戏说明','How to Play')],
+   credits:['★',L('制作','Credits')]
+  };
+  const item=map[b.dataset.v];
+  if(item){
+   b.textContent='';
+   b.title=item[1];
+   b.setAttribute('aria-label',item[1]);
+   b.append(el('span','dock-ico',item[0]),el('span','dock-tip',item[1]));
+  }
  });
  if(typeof syncWeaponLabels==='function')syncWeaponLabels();
+ if(typeof syncAchLang==='function')syncAchLang();
  syncSettingsLang();
  render();
 }
 
-// Language switcher inside Settings
 let setLangBtn=null;
 if($('settings')){
  const row=el('div','setting-row');
@@ -62,10 +103,9 @@ if($('settings')){
   applyLang();
  };
  row.append(setLangBtn);
- $('settings').insertBefore(row,$('settings').children[1]||null);
+ $('settings').insertBefore(row,$('settings').children[2]||null);
 }
 
-// First-launch full-screen Language Picker Modal
 function showLangPicker(){
  let saved=null;
  try{saved=localStorage.getItem('fieldLang')}catch(e){}
@@ -98,36 +138,85 @@ function showLangPicker(){
  document.body.append(ov);
 }
 
-$('start').append(el('div','ver','v'+VERSION));
 const mpNote=el('div','mp-note','');
-{const df=$('df');mpNote.style.cssText='font-size:11px;color:#e5b44d;margin:-2px 0 4px 4px;display:none';df.after(mpNote);const syncMp=()=>mpNote.style.display=(df.value==='hard'||df.value==='extreme')?'block':'none';df.addEventListener('change',syncMp);syncMp()}
-const nav=el('nav');$('start').append(nav);
+{const df=$('df');mpNote.style.cssText='font-size:11px;color:#e5b44d;margin:4px 0 0 2px;display:none';df.after(mpNote);const syncMp=()=>mpNote.style.display=(df.value==='hard'||df.value==='extreme')?'block':'none';df.addEventListener('change',syncMp);syncMp()}
+const nav=el('nav');
 for(const[v,t]of[['ach','🏅 Achievements'],['stats','📊 Stats'],['board','🏆 Leaderboard'],['settings','⚙ Settings'],['howto','📖 How to Play'],['credits','★ Credits']]){const b=el('button','',t);b.dataset.v=v;b.onclick=()=>open_(v);nav.append(b)}
+
+{
+ const start_=$('start'),h1=start_.querySelector('h1'),p=start_.querySelector('p');
+ const topWrap=el('section','menu-top'),hero=el('section','menu-card menu-hero'),deploy=el('section','menu-card menu-deploy'),dock=el('section','menu-dock');
+ hero.append(h1,p);
+ deploy.append($('nm'),$('df'),mpNote,$('go'));
+ topWrap.append(hero,deploy);
+ dock.append(nav,el('span','ver','v'+VERSION));
+ start_.prepend(topWrap,dock);
+}
 
 function open_(v){view=v;if(v=='ach')achPage=0;render();$('m').scrollTop=0}
 function cards(list){const g=el('div','grid');for(const[a,b]of list){const c=el('div','card');c.append(el('small','',a),el('strong','',b));g.append(c)}return g}
 function turn(d){achPage=Math.max(0,Math.min(Math.ceil(ACH.length/PER_PAGE)-1,achPage+d));render()}
+const statTile=([ico,zh,en,val])=>{const c=el('div','stat');c.append(el('span','stat-ico',ico));const t=el('div');t.append(el('small','',L(zh,en)),el('strong','',String(val)));c.append(t);return c};
+
 function render(){
  page.textContent='';const title=t=>page.append(el('h2','',t));
  if(view=='ach'){
   title(`${L('成就','Achievements')} · ${AP.got.length} / ${ACH.length}`);const g=el('div','grid');
-  for(const[k,n,d]of ACH.slice(achPage*PER_PAGE,(achPage+1)*PER_PAGE)){const ok=AP.got.includes(k),[v,max]=achProgress(k),c=el('div','card'+(ok?' got':''));
-   const meter=el('progress');meter.max=max;meter.value=ok?max:Math.min(v,max);c.append(el('strong','',(ok?'🏅 ':'🔒 ')+n),el('small','',d),meter);g.append(c)}
-  const nav_=el('div','pager'),prev=el('button','',L('‹ 上一页','‹ Prev')),next=el('button','',L('下一页 ›','Next ›')),pages=Math.ceil(ACH.length/PER_PAGE);
+  for(const[k,n,d]of ACH.slice(achPage*PER_PAGE,(achPage+1)*PER_PAGE)){
+   const ok=AP.got.includes(k),[v,max]=achProgress(k),sec=!ok&&typeof SECRET_ACH!=='undefined'&&SECRET_ACH[k];
+   const c=el('div','card'+(ok?' got':sec?' secret':''));
+   const meter=el('progress');meter.max=max;meter.value=ok?max:Math.min(v,max);
+   const titleEl=el('strong','',(ok?'🏅 ':'🔒 ')+n);
+   if(sec)titleEl.className='blur-title';
+   const descEl=el('small','',sec?L(sec[1],sec[0]):d);
+   c.append(titleEl,descEl,meter);g.append(c);
+  }
+ const nav_=el('div','pager'),prev=el('button','',L('‹ 上一页','‹ Prev')),next=el('button','',L('下一页 ›','Next ›')),pages=Math.ceil(ACH.length/PER_PAGE);
   prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);prev.disabled=!achPage;next.disabled=achPage==pages-1;nav_.append(prev,el('span','',`${achPage+1} / ${pages}`),next);page.append(g,nav_)}
- const fmt=n=>n>=1e9?(n/1e9).toFixed(1).replace(/\.0$/,'')+'b':n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'m':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(Math.floor(n));
- if(view=='stats'){title(L('统计','Stats'));page.append(cards([[L('战斗','Battles'),fmt(ST.games)],[L('胜利','Wins'),fmt(ST.wins)],[L('全队击杀','Team Kills'),fmt(ST.kills)],[L('阵亡','Deaths'),fmt(ST.deaths)],[L('最高波数','Best Wave'),Math.min(222,ST.wave)],[L('最高分','Best Score'),fmt(ST.score)],[L('游玩时长','Minutes'),fmt(ST.minutes)],[L('命中率','Accuracy'),(ST.shots?Math.min(100,Math.round(ST.hits/ST.shots*100)):0)+'%']]))}
- if(view=='board'){title(L('排行榜','Leaderboard'));if(!board.length)page.append(el('p','',L('还没有记录','No battles finished yet')));else page.append(cards(board.map((r,i)=>[`#${i+1} · ${r.mode}`,`${r.name} · ${L('第'+Math.min(222,r.wave)+'波','Wave '+Math.min(222,r.wave))} · ${fmt(r.score)}`])))}
- if(view=='credits'){title(L('制作','Credits'));page.append(cards([[L('版本','Version'),VERSION],[L('游戏设计','Game Design'),'Yutan626 (Alex)'],[L('测试人员','Playtesters'),'dum=me & Dread'],[L('协助开发','Built with help from'),'Claude (AI) & Gemini (AI)']]))}
+ const fmt=n=>n>=1e9?(n/1e9).toFixed(1).replace(/\.0$/,'')+'b':n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'m':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':String(Math.floor(n||0));
+ if(view=='stats'){
+  title(L('战绩统计','Service Record'));
+  const last=load('fieldLast',null),acc=ST.shots?Math.min(100,Math.round(ST.hits/ST.shots*100)):0,up=Object.values(ST.up||{}).reduce((a,b)=>a+(b|0),0);
+  for(const[secTitle,list]of[
+   [L('01 · 征战','01 · CAMPAIGN'),[['⚔','战斗场次','Battles',fmt(ST.games)],['🏆','胜利','Wins',fmt(ST.wins)],['🌊','最高波数','Best Wave',Math.min(222,ST.wave||0)],['📍','上次到达','Last Wave',last?last.wave:'–'],['⭐','最高分','Best Score',fmt(ST.score)],['⏱','游玩分钟','Minutes',fmt(ST.minutes)],['🛡','最长一战（分）','Longest Battle (min)',Math.floor((ST.longest||0)/60)],['💀','阵亡','Deaths',fmt(ST.deaths)]]],
+   [L('02 · 战斗','02 · COMBAT'),[['☠','全队击杀','Team Kills',fmt(ST.kills)],['🔫','开火次数','Shots Fired',fmt(ST.shots)],['🎯','命中次数','Hits',fmt(ST.hits)],['📈','命中率','Accuracy',acc+'%'],['🗡','近战击杀','Melee Kills',fmt(ST.melee)],['💣','手雷击杀','Grenade Kills',fmt(ST.nadeKills)],['💥','火炮击杀','Cannon Kills',fmt(ST.cannonKills)],['🚀','火箭击杀','Rocket Kills',fmt(ST.rocketKills)],['🚜','摧毁坦克','Tanks Destroyed',fmt(ST.tanks)],['🔥','最高连杀','Best Streak',fmt(ST.bestStreak)]]],
+   [L('03 · 后勤','03 · SUPPLY'),[['🪙','金币','Coins',fmt(ST.coins)],['🛒','已花费','Coins Spent',fmt(ST.spent)],['🎒','已解锁装备','Items Owned',(ST.owned||[]).length],['⬆','升级等级','Upgrade Levels',up+'/50'],['❤','恢复生命','HP Healed',fmt(ST.healed)],['🏅','成就','Achievements',AP.got.length+' / '+ACH.length]]]
+  ]){const g=el('div','stat-grid');list.forEach(i=>g.append(statTile(i)));page.append(el('div','guide-kicker',secTitle),g)}
+ }
+ if(view=='board'){
+  title(L('排行榜','Leaderboard'));
+  const last=load('fieldLast',null);
+  if(last){
+   const c=el('div','card got lastrun');
+   c.append(el('small','',L('📍 最近一次战斗','📍 Latest run')),el('strong','',`${last.name} · ${L('第'+last.wave+'波','Wave '+last.wave)} · ${fmt(last.score)} · ${last.mode}`),el('small','',new Date(last.at).toLocaleString()));
+   page.append(c);
+  }
+  if(!board.length)page.append(el('p','',L('还没有记录','No battles finished yet')));
+  else page.append(cards(board.map((r,i)=>[`#${i+1} · ${r.mode}`,`${r.name} · ${L('第'+Math.min(222,r.wave)+'波','Wave '+Math.min(222,r.wave))} · ${fmt(r.score)}`])));
+ }
+ if(view=='credits'){
+  title(L('制作','Credits'));
+  page.append(cards([
+   [L('版本','Version'),VERSION],
+   [L('游戏设计','Game Design'),'Yutan626 (Alex)'],
+   [L('测试人员','Playtesters'),'dum=me & Dread'],
+   [L('协助开发','Built with help from'),'Claude (AI), Gemini (AI) & ChatGPT (AI)']
+  ]));
+ }
  if(view=='howto'){
   title(L('战场手册','FIELD GUIDE'));
   page.append(el('p','guide-intro',L('快速操作指南：掌握基础战斗操作，坚守阵地。','A quick field guide. Learn the basics, then get back to holding the line.')));
-  const groups=[
-   ['01 · MOVE',L('移动与走位','Get into position'),[['A / D',L('移动','MOVE'),L('左右移动','Move left and right')],['W',L('跳跃','JUMP'),L('跳跃','Jump')],['SHIFT',L('冲刺','RUN'),L('短暂加速','Short speed boost')]]],
-   ['02 · FIGHT',L('瞄准、射击与补给','Aim, fire, and stay supplied'),[['MOUSE',L('瞄准与开火','AIM + FIRE'),L('鼠标瞄准并开火','Aim and shoot')],['Z',L('稳定瞄准','STEADY AIM'),L('稳定瞄准','Steady your aim')],['R',L('装填弹药','RELOAD'),L('装填弹药','Reload')],['F',L('投掷','THROW'),L('投掷当前投掷物','Throw your selected throwable')]]],
-   ['03 · WEAPONS',L('切换合适武器','Choose the right tool'),[['1',L('主武器','MAIN'),L('切换主武器','Main weapon')],['2',L('副武器','SIDEARM'),L('切换副武器','Sidearm')],['Q',L('快速切换','SWAP'),L('切换主副武器','Swap weapons')]]],
-   ['04 · THE FORT',L('利用防御工事','Use the battlefield'),[['E',L('交互','INTERACT'),L('使用或离开火炮、迫击炮、机枪、瞭望塔','Use or leave emplacements')],['W / S',L('调整射程/楼层','RANGE'),L('调整火炮射程或瞭望塔楼层','Adjust range or tower floor')],['SPACE',L('开炮','FIRE'),L('操作火炮或迫击炮时开火','Fire an emplacement')],['G',L('集结全军','RALLY ALL'),L('集结全军，再按一次恢复阵型','Rally the entire army; press again to reform')],['ESC',L('暂停','PAUSE'),L('暂停战斗','Pause the battle')]]]
-  ];
+const mob=matchMedia('(pointer:coarse)').matches;
+const groups=mob?[
+ ['01 · MOVE',L('移动','Move'),[['L-STICK',L('移动','MOVE'),L('左右拖动移动','Drag left or right to walk')],['STICK ↑',L('跳跃','JUMP'),L('向上推跳跃；在瞭望塔上切换楼层','Push up to jump, or go up a tower floor')]]],
+ ['02 · FIGHT',L('战斗','Fight'),[['R-STICK',L('瞄准与开火','AIM + FIRE'),L('拖动即瞄准并射击','Drag to aim and fire')],['💣',L('投掷','THROW'),L('按住蓄力，松开投出','Hold to charge, release to throw')],['⇄',L('换枪','SWAP'),L('点击底部武器切换','Tap your weapon at the bottom')],['↻',L('装填','RELOAD'),L('打空自动装填；弹药不足时出现按钮','Automatic when empty; button appears when low')]]],
+ ['03 · THE FORT',L('防御工事','The fort'),[['USE',L('交互','USE'),L('靠近火炮或瞭望塔时出现','Appears near guns and towers')],['SHOP',L('军械库','ARMORY'),L('在基地附近出现','Appears near your bunker')],['⚑',L('集结','RALLY'),L('集结或解散部队','Rally your army or send it back')]]]
+]:[
+ ['01 · MOVE',L('移动与走位','Get into position'),[['A / D',L('移动','MOVE'),L('左右移动','Move left and right')],['W',L('跳跃','JUMP'),L('跳跃','Jump')],['SHIFT',L('冲刺','RUN'),L('短暂加速','Short speed boost')]]],
+ ['02 · FIGHT',L('瞄准、射击与补给','Aim, fire, and stay supplied'),[['MOUSE',L('瞄准与开火','AIM + FIRE'),L('鼠标瞄准并开火','Aim and shoot')],['Z',L('稳定瞄准','STEADY AIM'),L('稳定瞄准','Steady your aim')],['R',L('装填弹药','RELOAD'),L('装填弹药','Reload')],['F',L('投掷','THROW'),L('投掷当前投掷物','Throw your selected throwable')]]],
+ ['03 · WEAPONS',L('切换合适武器','Choose the right tool'),[['1',L('主武器','MAIN'),L('切换主武器','Main weapon')],['2',L('副武器','SIDEARM'),L('切换副武器','Sidearm')],['Q',L('快速切换','SWAP'),L('切换主副武器','Swap weapons')]]],
+ ['04 · THE FORT',L('利用防御工事','Use the battlefield'),[['E',L('交互','INTERACT'),L('使用或离开火炮、迫击炮、机枪、瞭望塔','Use or leave emplacements')],['W / S',L('调整射程/楼层','RANGE'),L('调整火炮射程或瞭望塔楼层','Adjust range or tower floor')],['SPACE',L('开炮','FIRE'),L('操作火炮或迫击炮时开火','Fire an emplacement')],['G',L('集结全军','RALLY ALL'),L('集结全军，再按一次恢复阵型','Rally the entire army; press again to reform')],['ESC',L('暂停','PAUSE'),L('暂停战斗','Pause the battle')]]]
+];
   for(const[g,sub,keys]of groups){const card=el('section','guide-card');card.append(el('div','guide-kicker',g),el('h3','',sub));const rows=el('div','guide-rows');for(const[k,label,desc]of keys){const row=el('div','guide-row'),cap=el('kbd','',k),info=el('div','guide-info');info.append(el('strong','',label),el('small','',desc));row.append(cap,info);rows.append(row)}card.append(rows);page.append(card)}
   page.append(el('p','guide-foot',L('提示 · 靠近基地可切换主武器、副武器和投掷物。','TIP · Stand near the fort to change your main weapon, sidearm, and throwable.')));
  }

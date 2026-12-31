@@ -24,7 +24,7 @@ function epNext(){if(!EP||EP.t<.6)return;if(++EP.i>=EP.slides.length)return epEn
 function epEnd(){let done=EP.done,endScreen=EP.endScreen;EP=null;cv.style.cursor='';if(done){seen=true;done()}else if(endScreen){$('m').hidden=false;$('end').hidden=false}else $('m').hidden=false}
 
 function person(X,Y,k,coat,legs,f,hair='#1c100b',long=0){x.save();x.translate(X,Y);x.scale(k*f,k);if(long)box(-10,-64,20,22,hair,8);limb([[-4,-24],[-6,-2]],6,legs);limb([[4,-24],[6,-2]],6,legs);box(-10,-48,20,27,coat,6);oval(0,-58,8,9,'#e0ac7c');x.beginPath();x.arc(0,-61,9,Math.PI,0);x.fillStyle=hair;x.fill();x.restore()}
-function sky(a,b,ground){let g=x.createLinearGradient(0,0,0,450);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(-40,-40,1040,530);x.fillStyle=ground;x.fillRect(-40,340,1040,150)}
+function sky(a,b,ground){let g=x.createLinearGradient(0,0,0,450);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(-400,-40,CW+800,530);x.fillStyle=ground;x.fillRect(-400,340,CW+800,150)}
 
 function intro(){
  const art=['industry','unit731','bridge','ruins','flee_family','attack','hold'],zh=[['1930年：工业化后的日本，军国主义势力抬头，','企图夺取更多的土地和资源。'],['1931年起，日军侵占东北。1932年，平顶山村民遭到屠杀。','1936年起，731部队开始用活人做实验。'],['1937年7月，日本发动全面侵华战争。'],['7月底，日军轰炸天津。','你的家人，除了妻子和孩子，全部遇难。'],['妻子背着年幼的儿子，逃了出去。','为了不让他们再落入敌手，你必须守住。'],['8月，淞沪会战爆发。','中国军队奉命死守上海。'],['你的部队奉命坚守阵地。援军已经请求，但尚未抵达。','守住阵地。']],
@@ -122,14 +122,14 @@ function wrapStory(raw){
 
 function drawEpilogue(dt){
  EP.t+=dt;let last=EP.i==EP.slides.length-1;if(!last&&EP.t>EPLEN){EP.i++;EP.t=0;last=EP.i==EP.slides.length-1}
- let[kind,zh,en]=EP.slides[EP.i],t=EP.t,k=1+Math.min(t,9)*.008,lines=wrapStory(LANG==='zh'?zh:en);
- x.setTransform(1,0,0,1,0,0);x.save();x.translate(480,225);x.scale(k,k);x.translate(-480,-225);scene2(kind,t);x.restore();
+ let[kind,zh,en]=EP.slides[EP.i],t=EP.t,k=1+Math.min(t,9)*.008,lines=wrapStory(LANG==='zh'?zh:en),mid=CW/2;
+ x.setTransform(1,0,0,1,0,0);x.save();x.translate(mid,225);x.scale(k,k);x.translate(-480,-225);scene2(kind,t);x.restore();
  let bannerH=kind=='grave'?54:Math.max(68,24+lines.length*24);
- x.fillStyle=kind=='grave'?'#0007':'#000b';x.fillRect(0,0,960,bannerH);x.textAlign='center';x.fillStyle='#fff';
- lines.forEach(([l,first],i)=>{x.font='bold '+(first?20:17)+'px serif';x.fillText(l,480,28+i*24)});
- if(kind=='grave'){bubble(t-1.2,'爸爸：“这是你的太爷爷。”','Dad: "This is your great-grandfather."',260,86);bubble(t-3.0,'爷爷：“他是个英雄。”','Grandpa: "He was a hero."',700,148)}
- x.font='12px serif';x.fillStyle='#fff';if(kind!='grave'||t>4.8)x.fillText(last?(EP.done?L('点击开始','Click to start'):L('点击结束','Click to finish')):L('点击继续 · Esc 跳过','Click to continue · Esc to skip'),480,438);x.textAlign='left';
- let fade=Math.max(1-t/1.0,last?0:(t-(EPLEN-.9))/.9);if(fade>0){x.fillStyle=`rgba(0,0,0,${Math.min(1,fade)})`;x.fillRect(0,0,960,450)}}
+ x.fillStyle=kind=='grave'?'#0007':'#000b';x.fillRect(0,0,CW,bannerH);x.textAlign='center';x.fillStyle='#fff';
+ lines.forEach(([l,first],i)=>{x.font='bold '+(first?20:17)+'px serif';x.fillText(l,mid,28+i*24)});
+ if(kind=='grave'){bubble(t-1.2,'爸爸：“这是你的太爷爷。”','Dad: "This is your great-grandfather."',mid-220,86);bubble(t-3.0,'爷爷：“他是个英雄。”','Grandpa: "He was a hero."',mid+220,148)}
+ x.font='12px serif';x.fillStyle='#fff';if(kind!='grave'||t>4.8)x.fillText(last?(EP.done?L('点击开始','Click to start'):L('点击结束','Click to finish')):L('点击继续 · Esc 跳过','Click to continue · Esc to skip'),mid,438);x.textAlign='left';
+ let fade=Math.max(1-t/1.0,last?0:(t-(EPLEN-.9))/.9);if(fade>0){x.fillStyle=`rgba(0,0,0,${Math.min(1,fade)})`;x.fillRect(0,0,CW,450)}}
 
 function finish(how){
  if(!on)return;on=false;switchMusic('ending');if((how=='held'||how=='early')){AP.won=true;if(S.difficulty=='normal')AP.normalWin=true;if(S.difficulty=='hard'){AP.hardWin=true;award('hardwin')}award('first');if(S.w>=10)award('defender')}saveAch();gateModes();$('arm').hidden=true;let s=S,e=$('end');e.hidden=true;$('m').hidden=true;$('res').hidden=true;e.textContent='';

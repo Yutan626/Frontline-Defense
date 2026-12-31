@@ -1,5 +1,40 @@
 守卫前线 · Frontline Defense
 
+Version: v2.5.0 — Mobile & Cross-Device Support, Currency Upgrades, 102 Achievements, Overrun Last Stand & UI Overhaul
+
+v2.5.0 Changes
+
+• Main Menu, HUD & Stats Overhaul (menu.js, style.css, render.js):
+	• Redesigned the main menu with prominent top-left Hero & Deploy cards and a compact bottom-left icon dock (with hover tooltips on desktop and permanent mini-labels on mobile touch screens).
+	• Added a 3-section Service Record stats dashboard (Campaign, Combat, Supply), a Latest Run tracker card on the Leaderboard, and a sliding toggle switch for the Enemy Roster in Settings.
+	• Added a 4-second top-right Achievement Unlocked toast and gold prestige styling (★ MAX) for fully upgraded items in the Armory.
+• 102 Achievements & Secret Blurred Medals (extras.js, menu.js, style.css):
+	• Expanded the medal roster to 102 achievements (9 pages) with 100% single-language localization (English-only in EN mode, Simplified Chinese-only in ZH mode).
+	• Added 26 new unique and niche challenges (including sniper tower kills, weather/night combat, bunker sleep tiers, armory upgrade tiers, full-HP mortar vehicle one-shots, 30-minute 100% accuracy, and ultra-rare 1% / 1-in-10,000 chain Explosive Bag drops).
+	• Locked secret and ultra-rare achievements now blur their titles and display cryptic hints until unlocked.
+• Full Mobile & Cross-Device Compatibility (style.css, extras.js, menu.js):
+	• Added a forced-landscape orientation blocker on mobile touch screens and locked pinch-zooming, double-tap zoom, and accidental gesture scrolling while keeping desktop touchscreen laptops unaffected.
+	• Built dual-stick mobile touch controls (left movement/jump/range joystick, right aim & auto-fire joystick) with context-sensitive action buttons (Use, Shop, Throw, Reload, Steady Aim, Rally, Weapon Swap) and a mobile-adapted Field Guide.
+	• Upgraded canvas rendering to scale dynamically across phones, tablets, laptops, and fullscreen displays without stretching or black bars, unlocked mobile WebAudio/HTML5 music on first touch, and added automatic pause/mute on tab switch.
+• Currency-Based Upgrade System (upgrades.js):
+	• Added an Upgrades tab to the Base Armory Shop (press E near Base to open/close; press S to sleep in the bunker bed) with 5 progressive upgrade levels saved permanently in fieldStats.
+	• Team Upgrades (1%–5% passive scaling across 5 levels): Team Damage, Team Health, Team Reload, Team Fire Rate, Blast Resistance, and Income Boost.
+	• Fortification Upgrades: Field Cannons (chance to fire a bonus follow-up shell), Mortar (tighter salvo grouping and larger blast radius), Mounted MGs (faster fire rate and slower barrel overheat), and Tower Sniper (steadier aim and quicker focus recovery).
+• New Wave 100 Throwable & Engineer Cluster Charge (armory.js, game.js):
+	• Added the Explosive Bag (炸药包 / t5) unlocking at Wave 100 for 10k 🪙 (1 capacity, slows movement slightly while carried, arms in 1.0s when close to enemies, blasts a 165px radius, and launches 5–10 random impact-detonating payloads—frag grenades, flashbangs, smoke, Molotovs, live landmines, and a 1% chance for a bonus chain Explosive Bag).
+	• Overhauled Allied Engineer charges: gains +50% movement speed and 50% damage resistance while charging, detonates on contact with infantry or enemy vehicles, and scatters cluster throwables forward.
+	• Automatically equips your highest unlocked Main weapon, Sidearm, and Throwable at the start of every battle.
+• Late-Game Escalation, Overrun Last Stand & Commander Relief (waves.js, game.js, render.js):
+	• Paced enemy wave counts smoothly from 1 to 40 units across Waves 1–199, surging up to 55+ units across Waves 200–222 with escalating Heavy Tanks (1–10), Transport Trucks (up to 3), Quad-Mortar Missile Trucks (up to 20), and Suicide Motorcycles (up to 5).
+	• Added escalating Line Control warnings at 50%, 40%, 30%, 20%, and 10%. At ≤ 20% control, a pulsing red frontline barrier forces the player forward to hold the hill.
+	• Falling in battle or losing the flag at Wave 200+ triggers the Commander's relief army (led by Horn Soldiers, Sharpshooters, Rocketeers, and Machine Gunners) to sweep the hill, detonate enemy armor, and re-raise the red flag.
+	• Added R-key manual reloading for Field Cannons and Mortars.
+• Arsenal, Fortification & Economy Rebalance (game.js, extras.js, render.js):
+	• Scaled all Main Weapons (Type 24 Rifle 60/100 → Grenade Rifle 60×2 → ZB-26 LMG 22.5/45 → AT Launcher 300 → Submachine Gun 25/50 → Light Sniper 250/500) and Sidearms (1912 16/32 → Deagle 49/98 → Burst Pistol 20×3 → Revolver 104/208 → Horn → Mauser C96 32/64) strictly by wave and price.
+	• Rebalanced emplacements and armor: Tower 2F Sniper deals 2× Light Sniper damage (500/1000, 1.4s cooldown, 50% pierce); Tower 1F MG hits harder (36/72) but heats faster, while the Hill Flag MG deals 24/48 and heats slower; Mortar deals 110/145 per shell with a 16s reload; Heavy Tanks move at speed 35 and take 0.55× bullet damage / 2.1× explosive damage; Medics scale healing with wave progression.
+	• Added kill-streak coin scaling (+1% coin bonus per consecutive kill in a streak, stacking with Income Boost), added full weapon silhouettes when crouching behind sandbags, and refactored all 2D canvas drawing into render.js.
+
+
 Version: v2.4.0 — Currency Shop, Emplacement Unlocks, Mauser C96 & Vehicle Crew Combat
 
 v2.4.0 Changes
@@ -12,7 +47,7 @@ v2.4.0 Changes
 	• Front Field Cannon and Hill Mounted MG remain free from Wave 1.
 	• Tower Mounted MG (1F) (Wave 20 · 1.4k 🪙), Back Field Cannon (Wave 25 · 1.8k 🪙), Tower Sniper Position (2F) (Wave 50 · 3.8k 🪙), and Mortar Emplacement (Wave 75 · 6.2k 🪙) now display lock plaques and unlock on interaction (E or W in tower).
 • New Wave 100 Sidearm — Mauser C96 (驳壳枪 / s11):
-	• Added the high-capacity rapid-fire pistol (44 body / 84 headshot, 0.22s cooldown, 15-round clip, 1.8s reload), unlocking at Wave 100 for 7.5k 🪙.
+	• Added the high-capacity rapid-fire pistol, unlocking at Wave 100 for 7.5k 🪙.
 • New Enemy Vehicle — Quad-Mortar Truck (openTruck, Wave 100+):
 	• Carries 5 individually targetable crew members (1 driver and 4 mortar operators) with 4 bed-mounted mortar tubes firing 4 rounds per active operator (up to 16 shells per salvo) every 5–10 seconds, clamping impact zones short of the friendly mortar emplacement.
 	• Coasts to a halt below the hill flag upon arrival (or when the driver is killed) and deploys surviving crew on foot while the truck remains as battlefield cover until destroyed.
@@ -22,36 +57,39 @@ v2.4.0 Changes
 	• Heavy Tank cannot fire behind itself, fires faster main cannon shells, features an open turret hatch for its cupola machine gunner, and suffers a 50% tread slowdown for 6 seconds when hitting a landmine.
 	• Watchtower elevation now shifts the player's hitbox up to the upper floors so ground-level fire hits the tower structure below.
 	• Paced allied reinforcement spawns by wave (Rifleman Wave 1+, Medic Wave 10+, Machine Gunner Wave 20+, Ammo Soldier 2× rarer at Wave 25+, Shield Soldier Wave 35+, Horn Soldier Wave 50+, Rocketeer Wave 65+, Sharpshooter Wave 75+).
-	• Medics heal at full speed when the player stands still (1/4 speed while moving); enemies wait 0–5s after spotting targets before throwing grenades; mounted MGs cool faster on snow days, and burning effects last longer on hot days.
+	• Medics heal at full speed when the player stands still (slower while moving); enemies wait 0–5s after spotting targets before throwing grenades; mounted MGs cool faster on snow days, and burning effects last longer on hot days.
 • Modular Codebase & Visual Polish:
 	• Split game.js into modular root-level scripts (armory.js, waves.js, story.js) while preserving index.html and auth* compatibility.
 	• Upgraded weapon silhouettes (stocks, drum mags, scopes, barrels), added 1936-style ruined buildings to the horizon, fixed mounted MG double muzzle flashes, and sped up auto-wrapped story slides.
 
+
+Version: v2.3.0 — First-Launch Language Selector, WWII Arsenal & Redesigned Armory
 
 v2.3.0 Changes
 
 • First-Launch Language Selector & Single-Language UI: Added a full-screen English / Simplified Chinese selector on first visit and a live language toggle in Settings (fieldLang), eliminating bilingual overlap across HUD cards, artillery sights, Engineer unit labels, menus, and intro/ending slideshows.
 • WWII Weapon Names & Reordered Armory: Updated weapon and throwable names to fit the 1937 setting (Type 24 Rifle, ZB-26 LMG, Grenade Rifle, AT Launcher, Submachine Gun, Light Sniper, Burst Pistol, Stick Grenade) and organized all three armory rows (Main, Sidearm, Throwable) in progression order.
 • Redesigned Armory Cards & Wave Unlocks: Replaced the old armory grid with compact, readable weapon cards showing equipped state (EQUIPPED / 已装备) and wave unlock milestones (Wave 1 / 20 / 35 / 50 / 75 / 100), persisted across sessions via fieldStats.
-• New Main Weapon — Light Sniper (m10): Added the Sharpshooter's portable scoped rifle (250 body / 480 headshot, 1.15s cooldown, 5-round magazine, 30% bullet penetration), unlocking at Wave 100.
-• Weapon, Throwable & Wave Tempo Rebalance:
-	• Main Weapons: Scaled base DPS progressively (Type 24 Rifle < Grenade Rifle < ZB-26 LMG < Tier 4 Trio), with AT Launcher, Submachine Gun, and Light Sniper balanced around ~215 Base DPS with distinct range/fire-rate trade-offs.
-	• Sidearms: Balanced fast vs. slow pairs (1912 fast light, Deagle slow heavy, Burst Pistol fast strong, Revolver slow strong) while keeping Horn unchanged.
-	• Throwables & Wave Rest: Balanced Stick Grenade, Smoke, Flash, Flame bottle, and Landmine as tactical sidegrades, and tuned average wave rest intervals to 10s (Normal), 5s (Hard), and 2.5s (Extreme).
+• New Main Weapon — Light Sniper (m10): Added the Sharpshooter's portable scoped rifle, unlocking at Wave 100.
 • Credits: Updated version to v2.3.0, preserved existing credits (Yutan626, Claude (AI) & Gemini (AI)), and added dum=me and Dread under Playtesters.
+
+
+Version: v2.2.0 — Auth & Cloud Save Scaffolding
 
 v2.2.0 Changes
 
-• Added authentication and cloud-save scaffolding (auth.js, auth-config.js, auth.css) and minor stability fixes.
+• Added authentication and cloud-save scaffolding (auth/auth.js, auth/auth-config.js, auth/auth.css) and minor stability fixes.
+
+
+Version: v2.1.0 — Account Structure & Sapper Trap Fix
 
 v2.1.0 Changes
 
-• Authentication & Cloud Save Structure: Added placeholder scaffolding (auth.js, auth-config.js, auth.css) linked in index.html for upcoming account sign-up, login, and cloud progress sync (fieldStats, fieldAch, fieldBoard).
+• Authentication & Cloud Save Structure: Added placeholder scaffolding for account sign-up, login, and cloud progress sync (fieldStats, fieldAch, fieldBoard).
 • Sapper Trap Fix: Landmine kills against enemy transport trucks now properly count toward the Sapper Trap achievement, while non-mine explosions no longer trigger false counts.
-• File Structure: Added auth.js, auth-config.js, and auth.css to the root directory.
 
-v2.0.0 — Combat Direction & Tank Balance Fixes
 
+Version: v2.0.0 — Combat Direction & Tank Balance Fixes
 
 New Units, Weapons & Equipment
 
@@ -65,7 +103,6 @@ New Units, Weapons & Equipment
 Combat, AI & Wave Progression Balance
 
 • Paced Enemy Progression: Machine Gunners (Wave 15), Grenadiers (25), Horn Soldiers (40), Medics (50), Rocketeers (60), Chargers (70), Shield Soldiers (80), Suicide Cars (90), Open Mortar Trucks (100), Transport Trucks (120), and Tanks (140+), with automatic main reinforcement arrival at Wave 222.
-• Weapon & Unit Tuning: Rifle cooldown set to 0.75s; Front Mounted MG aims freely with cursor (25 dmg); Shield Guy HP increased to 300 (+10% stationary resistance); Mines deal +50% damage to vehicles; Tank speed set to 22 with separated cupola gunner vs. hull hitboxes; Medic healing tuned (8 HP/s aura, 12 HP/s player aura, 1/4 while player moves); Engineer speed tuned (135) and charges when enemy capture reaches 75%.
 • Smarter AI & Dynamic Waves: Variable rest intervals between waves centered on each difficulty's average; allies step out of Molotov flame pools; Horn Guys only blow when enemies are within range; 50% Frag / 16.7% Flash, Smoke, Flame ally loadouts.
 
 UI, Visuals & Performance
@@ -77,19 +114,21 @@ UI, Visuals & Performance
 
 Project Structure
 
-Flat static web project. Keep every file in the same directory:
+Flat static web project:
 • index.html — page structure and controls
-• style.css — interface and layout
-• game.js — core game engine, combat, AI, and HUD
+• style.css — interface, responsive layout, and mobile touch controls
+• game.js — core game engine, combat, AI, and input handling
+• render.js — 2D canvas renderer, silhouettes, scenery, and HUD
 • armory.js — currency shop, wave unlock milestones, and armory cards
+• upgrades.js — permanent coin upgrades and shop tabs
 • waves.js — enemy/allied wave spawning and reinforcement march
 • story.js — intro slideshow, historical epilogue, and endings
-• extras.js — achievements, statistics, pause menu, touch controls
+• extras.js — achievements, statistics, pause menu, and touch controls
 • menu.js — menus, language switcher, field guide, enemy roster
-• auth.js, auth-config.js, auth.css — authentication and cloud-save scaffolding
-• battle.mp3 — battle music
-• ending.mp3 — ending music
+• auth/auth.js, auth/auth-config.js, auth/auth.css — authentication and cloud-save scaffolding
+• music/battle.mp3 — battle music
+• music/ending.mp3 — ending music
 
 Run
 
-Open index.html in a modern browser, or publish all files in the repository root with GitHub Pages.
+Open index.html in a modern browser, or publish all files to GitHub Pages.
