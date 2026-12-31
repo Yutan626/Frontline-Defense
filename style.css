@@ -154,9 +154,6 @@ nav button:hover{background:linear-gradient(180deg,#442f21f5,#2b1d15f5);border-c
 #rotateNotice h2{margin:0 0 8px;font-size:22px;color:#ffd27c;letter-spacing:.04em}
 #rotateNotice p{margin:0;max-width:300px;font-size:14px;color:#d8c7a8}
 @keyframes rotPhone{0%,20%{transform:rotate(0deg)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(0deg)}}
-@media(pointer:coarse) and (orientation:portrait){
- #rotateNotice{display:flex}
-}
 
 /* 2. Hide enemy roster on mobile to keep right-thumb aim area clear */
 @media(pointer:coarse){

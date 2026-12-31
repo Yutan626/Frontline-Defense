@@ -308,6 +308,8 @@ if(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=900
  document.body.classList.add('touch');
  const add=(parent,id,cls,html)=>{const n=document.createElement(cls?'button':'div');n.id=id;if(cls){n.type='button';n.className=cls}n.innerHTML=html||'';parent.append(n);return n};
  const rot=add(document.body,'rotateNotice','','<div class="rot-icon">📱</div><h2></h2>');
+ rot.style.display='flex';
+ setTimeout(()=>{rot.style.display='none'},5000);
  const pad=add($('w'),'pad','');pad.hidden=true;
  const stick=(id,icon)=>add(pad,id,'',`<div class="joy-base"><div class="joy-knob">${icon}</div></div>`).className='joy-zone';
  stick('joyMove','✥');stick('joyAim','⌖');
@@ -362,12 +364,10 @@ if(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=900
 
  $('go').addEventListener('click',()=>{try{const r=document.documentElement.requestFullscreen?.();r?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(e){}});
  for(const n of['gesturestart','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault());
- const portrait=matchMedia('(orientation:portrait)');
 
  let wasActive=false;
  setInterval(()=>{
   rot.querySelector('h2').textContent=L('请横屏游玩','Turn your phone sideways');
-  if(portrait.matches&&on&&!paused)pause(true);
   const active=!!(on&&!paused&&S&&!S.arr&&!(S.down>0));
   if(wasActive&&!active){sticks.forEach(f=>f());onkeyup(ev('KeyF'));setShop(false)}
   wasActive=active;pad.hidden=!active;

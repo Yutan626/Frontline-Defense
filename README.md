@@ -1,5 +1,11 @@
 守卫前线 · Frontline Defense
 
+
+Version: v2.5.1 — Mobile Bug
+
+• Mobile Orientation Reminder: Added a brief 5-second orientation reminder on mobile devices. It automatically disappears without forcing the game to pause in portrait mode.
+
+
 Version: v2.5.0 — Mobile & Cross-Device Support, Currency Upgrades, 102 Achievements, Overrun Last Stand & UI Overhaul
 
 v2.5.0 Changes
