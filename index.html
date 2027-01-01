@@ -1,30 +1,58 @@
-<!doctype html><meta charset="utf-8"><title>守卫前线 Frontline Defense · v2.5.2</title>
->
-<meta name="claude:search" content="A side-scrolling trench defense game played with keyboard and mouse. You enter a name, pick a difficulty, then hold a flag hill with rifles, a machine gun and two cannons against waves of enemies.">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="auth/auth.css">
-<div id="w"><canvas id="c" width="960" height="450"></canvas><div id="tutorial" hidden></div><div id="arm" hidden><div class="grp"><b>主武器 Main</b><button data-g="m0"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><path d="M1 11l8-4h26M12 7v5M22 7v3"/></svg> 步枪 Rifle</button><button data-g="m1"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><path d="M3 9h16v-3h-12zM19 7h16M10 9l-4 6M14 9l4 6"/></svg> 机枪 Machine gun</button><button data-g="m2"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><path d="M2 11l7-3h9M16 4h15v7h-15z"/></svg> 榴弹发射器 Grenade launcher</button><button data-g="m8"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><path d="M3 8h25l5-4v8l-5-4M8 5V3M8 11v2"/></svg> 火箭发射器 Rocket launcher</button><button data-g="m7"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><path d="M3 5h30v7H8l-2 3H3zM8 3h18"/></svg> P50 冲锋枪</button></div><div class="grp"><b>副武器 Side</b><button data-g="s3"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><path d="M8 5h22v4h-14l-3 7H8z" /></svg> 沙鹰 Deagle</button><button data-g="s4"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><path d="M14 4h19v3H14zM8 6h8v5h-6l-3 5"/></svg> 左轮 Revolver</button><button data-g="s5"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><path d="M9 4h19v5H15l-2 7H9zM19 9v6"/></svg> 点射 9mm</button><button data-g="s6"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><path d="M9 4h21v5H18l-2 7h-6l2-7H9z"/></svg> 1912 手枪</button><button data-g="s9"><svg width="36" height="16" viewBox="0 0 36 16"><path d="M5 10 L22 7 L31 3 L31 13 L22 9 L5 10 Z" fill="#e5b44d" stroke="#1c100b" stroke-width="1.4"/><ellipse cx="14" cy="11" rx="5" ry="3" fill="none" stroke="#e5b44d" stroke-width="1.6"/></svg> 号角 Horn</button>
-</div><div class="grp"><b>投掷 Throwable</b><button data-g="t0"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><circle cx="17" cy="10" r="5"/><path d="M15 3h6l4 6"/></svg> 破片 Frag</button><button data-g="t1"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><path d="M13 3h9v12h-9zM13 9h9M22 3l4 7"/></svg> 闪光 Flash</button><button data-g="t2"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#e8d3a8" stroke-width="2.2"><path d="M12 4h11v11H12zM14 1h8M15 9h5"/></svg> 烟雾 Smoke</button><button data-g="t3"><svg width="36" height="16" viewBox="0 0 36 16" fill="none" stroke="#ff9b42" stroke-width="2.2"><path d="M12 4h12v11H12zM15 2h6M18 1c-4-4 5-4 2 1"/></svg> 火焰瓶 Flame bottle</button><button data-g="t4"><svg width="36" height="16" viewBox="0 0 36 16"><ellipse cx="18" cy="11" rx="10" ry="4" fill="#3d4630" stroke="#1c100b" stroke-width="1.4"/><rect x="16" y="5" width="4" height="3" fill="#ff3b2a"/></svg> 地雷 Mine</button>
-</div></div><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;800&display=swap"><div id="m">
-<div id="start"><h1>守卫前线</h1><p>坚守高地，直到主力部队抵达。<br>Hold the hill until the main force arrives.</p>
-<input id="nm" maxlength="16" placeholder="你的名字 Your name" aria-label="Your name">
-<select id="df" aria-label="Difficulty"><option value="normal" selected>普通 · Normal</option><option value="hard">困难 · Hard</option><option value="extreme">极限 · Extreme</option></select><button id="go">开始游戏 Start game</button><button id="achBtn" type="button">成就 Achievements</button><section id="achPanel" hidden><h2>FIELD RECORD · 战地勋章</h2><p class="ach-sub">SERVICE RECORD / CAMPAIGN HONOURS</p><div class="ach-total"><strong>0 / 7</strong><div class="ach-track"><i style="width:0%"></i></div></div><div id="achList"></div><p id="achHint"></p></section></div>
-<div id="end" hidden></div>
-<section id="settings" aria-label="Game settings"><h2>SETTINGS / 设置</h2>
-<div class="setting-row"><label for="gx">画质 Graphics</label><select id="gx"><option value="0">低 Low</option><option value="1">中 Medium</option><option value="2" selected>高 High</option></select><span class="setting-value" id="gxVal">High</span></div><div class="setting-row"><label for="showRoster">敌军名单 Enemy roster</label><label class="switch-label"><input id="showRoster" type="checkbox" checked> 显示 Show</label></div><div class="setting-row"><label for="gore">血腥 Gore</label><select id="gore"><option value="1">开 On</option><option value="0">关 Off</option></select></div>
-<div class="setting-row"><label for="vol">音效 Sound</label><input id="vol" type="range" min="0" max="10" value="4"><span class="setting-value" id="volVal">4/10</span></div>
-<div class="setting-row"><label for="mus">音乐 Music</label><input id="mus" type="range" min="0" max="10" value="3"><span class="setting-value" id="musVal">3/10</span></div>
-<button id="res" hidden>Resume / 继续</button></section>
-
-</div></div>
-<script src="render.js"></script>
-<script src="game.js"></script>
-<script src="waves.js"></script>
-<script src="story.js"></script>
-<script src="extras.js"></script>
-<script src="menu.js"></script>
-<script src="armory.js"></script>
-<script src="upgrades.js"></script>
-<script src="auth/auth-config.js"></script>
-<script src="auth/auth.js"></script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>守卫前线 · Frontline Defense</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth/auth.css">
+</head>
+<body>
+  <div id="w">
+    <canvas id="c" width="960" height="450"></canvas>
+    <div id="arm" hidden></div>
+    <div id="story" hidden></div>
+    <div id="tutorial" hidden></div>
+    <div id="badge" hidden></div>
+    <div id="m" data-v="main">
+      <div id="start">
+        <h1>守卫前线</h1>
+        <p>坚守高地，直到主力部队抵达。</p>
+        <input id="nm" maxlength="24" placeholder="输入你的名字">
+        <select id="df">
+          <option value="normal">普通 · Normal</option>
+          <option value="hard">困难 · Hard</option>
+          <option value="extreme">极限 · Extreme</option>
+        </select>
+        <button id="go" type="button">开始游戏 Start game</button>
+        <button id="achBtn" type="button">成就 Achievements</button>
+      </div>
+      <div id="achPanel" hidden><div id="achList"></div><p id="achHint"></p></div>
+      <div id="settings">
+        <h2>SETTINGS / 设置</h2>
+        <div class="setting-row"><span>敌军名单</span><label class="switch-label"><input id="showRoster" type="checkbox" checked></label><span></span></div>
+        <div class="setting-row"><span>画质</span><input id="gx" type="range" min="0" max="2" value="2"><span id="gxVal" class="setting-value">High</span></div>
+        <div class="setting-row"><span>血腥</span><select id="gore"><option value="1">开 On</option><option value="0">关 Off</option></select><span></span></div>
+        <div class="setting-row"><span>音效</span><input id="vol" type="range" min="0" max="10" value="4"><span id="volVal" class="setting-value">4/10</span></div>
+        <div class="setting-row"><span>音乐</span><input id="mus" type="range" min="0" max="10" value="3"><span id="musVal" class="setting-value">3/10</span></div>
+        <button id="res" type="button" hidden>Resume / 继续</button>
+      </div>
+      <div id="end" hidden></div>
+    </div>
+  </div>
+  <script src="save/profile.js"></script>
+  <script src="render/units.js"></script>
+  <script src="render/sky.js"></script>
+  <script src="render/menu-scene.js"></script>
+  <script src="render.js"></script>
+  <script src="assets/armory.js"></script>
+  <script src="assets/upgrades.js"></script>
+  <script src="assets/waves.js"></script>
+  <script src="assets/story.js"></script>
+  <script src="game.js"></script>
+  <script src="extras.js"></script>
+  <script src="menu.js"></script>
+  <script src="auth/auth-config.js"></script>
+  <script src="auth/auth.js"></script>
+</body>
+</html>

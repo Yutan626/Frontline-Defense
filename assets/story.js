@@ -29,7 +29,7 @@ function sky(a,b,ground){let g=x.createLinearGradient(0,0,0,450);g.addColorStop(
 function intro(){
  const art=['industry','unit731','bridge','ruins','flee_family','attack','hold'],zh=[['1930年：工业化后的日本，军国主义势力抬头，','企图夺取更多的土地和资源。'],['1931年起，日军侵占东北。1932年，平顶山村民遭到屠杀。','1936年起，731部队开始用活人做实验。'],['1937年7月，日本发动全面侵华战争。'],['7月底，日军轰炸天津。','你的家人，除了妻子和孩子，全部遇难。'],['妻子背着年幼的儿子，逃了出去。','为了不让他们再落入敌手，你必须守住。'],['8月，淞沪会战爆发。','中国军队奉命死守上海。'],['你的部队奉命坚守阵地。援军已经请求，但尚未抵达。','守住阵地。']],
  en=[['1930: Japan has industrialised, and its militarists are gaining power.','They want more land and resources.'],['From 1931 Japan seized Manchuria. In 1932 its troops massacred the villagers of Pingdingshan.','From 1936, Unit 731 experimented on living people.'],['July 1937: Japan launches a full-scale invasion of China.'],['Late July: Japan bombs Tianjin.','Everyone in your family is killed, except your wife and child.'],['Your wife escaped, carrying your little son on her back.','You must hold, so the enemy never reaches them.'],['August: the Battle of Shanghai begins.','Chinese soldiers are ordered to defend the city.'],['Your unit must hold its position. Reinforcements have been requested, but have not arrived.','HOLD THE LINE.']];
- EP={i:0,t:0,done:start,slides:art.map((a,i)=>[a,zh[i],en[i]])};$('m').hidden=true;cv.style.cursor='pointer';switchMusic('ending')}
+ EP={i:0,t:0,done:loadThenStart,slides:art.map((a,i)=>[a,zh[i],en[i]])};$('m').hidden=true;cv.style.cursor='pointer';switchMusic('ending')}
 
 function plane(X,Y){oval(X,Y,34,6,'#1c100b');box(X-8,Y-3,14,24,'#1c100b');box(X+22,Y-16,8,16,'#1c100b')}
 function troops(list,k=1.4){list.forEach(([X,Y,type,side,walk],i)=>{x.save();x.translate(X,Y);x.scale(k*(side||1),k);man(0,0,{type,v:i%3,walk},1);x.restore()})}
@@ -139,3 +139,12 @@ function finish(how){
  else{add('h1',L('主力部队终于抵达！','THE MAIN REINFORCEMENTS HAVE ARRIVED!'));add('p',L('你们守住了阵地。','YOU HELD THE LINE.'));add('p',L('援军接管了防线。','The reinforcements have taken over.'));add('p',L('1945年8月15日，日本宣布投降。','Japan announces its surrender.'))}
  add('p',s.name+' · '+({normal:L('普通','Normal'),hard:L('困难','Hard'),extreme:L('极限','Extreme')})[s.difficulty]+' · '+L('第 '+s.w+' 波','Wave '+s.w));
  let b=document.createElement('button');b.textContent=L('再玩一次','Play again');b.onclick=()=>{e.hidden=true;$('start').hidden=false;switchMusic('ending')};e.append(b);epilogue(how);if(EP)EP.endScreen=true}
+
+// Two-second loading screen: the battle starts and draws underneath while it stays frozen
+function loadThenStart(){
+ const o=document.createElement('div');o.id='loading';
+ o.innerHTML=`<div>★ ${L('正在进入战场','ENTERING THE BATTLEFIELD')} ★</div><div class="bar"><i></i></div>`;
+ document.body.append(o);booting=true;
+ setTimeout(start,100);
+ setTimeout(()=>{o.remove();booting=false},2000);
+}

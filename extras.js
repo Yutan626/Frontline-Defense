@@ -1,10 +1,10 @@
-const VERSION='2.5.2';
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const ST=Object.assign({kills:0,wave:1,score:0,minutes:0,seconds:0,games:0,wins:0,deaths:0,shots:0,hits:0,coins:0,owned:['m0','s6','t0']},load('fieldStats',{}));
-if(!Array.isArray(ST.owned))ST.owned=['m0','s6','t0'];
-for(const d of['m0','s6','t0'])if(!ST.owned.includes(d))ST.owned.push(d);
+// Achievement rewards, stat tracking, body types, pause and reset controls
 
-let board=load('fieldBoard',[]),lastKills=0,shotHits=0,wasDown=false;
+if($('nm')){
+ if(PROFILE.name)$('nm').value=PROFILE.name;
+ $('nm').addEventListener('input',()=>{PROFILE.name=$('nm').value.trim().slice(0,24);saveProfile()});
+ $('nm').addEventListener('change',()=>{PROFILE.name=$('nm').value.trim().slice(0,24);saveProfile()});
+}
 
 // achievements (100% localized plain strings: English-only in EN mode, Chinese-only in ZH mode)
 const own={},achLocalized=[];
@@ -129,7 +129,7 @@ function syncUpgradeTotal(){
 function checkAch(){syncUpgradeTotal();for(const k in own)if((ST[own[k][0]]||0)>=own[k][1])award(k)}
 
 // Track coins spent & upgrades purchased
-for(const fnName of['buyUnlock','buyUpgrade']){
+addEventListener('DOMContentLoaded',()=>{for(const fnName of['buyUnlock','buyUpgrade']){
  const prevFn=window[fnName];
  if(typeof prevFn==='function'){
   window[fnName]=function(...args){
@@ -142,7 +142,7 @@ for(const fnName of['buyUnlock','buyUpgrade']){
    return ok;
   };
  }
-}
+}});
 
 const EX={hit(e,mg){ST.hits++;shotHits++;if(mg&&Math.random()<.06){if(!e.burn)ST.burns=(ST.burns||0)+1;e.burn=S?.weather=='hot'?5.5:3}}};
 
@@ -260,7 +260,13 @@ const stars=w=>w<20?'★☆☆':w<30?'★★☆':w<40?'★★★':w<50?'★★<b
 const nextTypes=w=>['步枪 Rifle','手枪 Pistol',w>=20&&'机枪 MG',w>=30&&'手榴弹 Grenades',w>=40&&'火箭兵 Rocket',w>=40&&'医疗兵 Medic',w>=40&&'敢死兵 Charger',w>=50&&'自杀车 Car'].filter(Boolean);
 
 // Remember latest run even if the tab is closed
-function rememberRun(){if(!on||!S||S.test)return;save('fieldLast',{name:S.name,wave:Math.min(222,S.w),score:S.score,mode:S.difficulty,at:Date.now()});save('fieldStats',ST)}
+function rememberRun(){
+ if(resetting||!on||!S||S.test)return;
+ const run={name:S.name,wave:Math.min(222,S.w),score:Math.max(0,Number(S.score)||0),mode:S.difficulty,at:Date.now()};
+ PROFILE.lastRun=run;
+ save('fieldLast',run);
+ save('fieldStats',ST);
+}
 addEventListener('pagehide',rememberRun);addEventListener('beforeunload',rememberRun);
 
 setInterval(()=>{if(!on||paused||S.test)return;
@@ -289,20 +295,20 @@ const pm=document.createElement('div');$('settings').append(pm);
  const rb=document.createElement('button');rb.type='button';rb.style.cssText='position:relative;overflow:hidden;width:100%;margin:0;padding:9px 12px;background:#2a1412;border:1px solid #9e352b;color:#ffb4a8;font-weight:700;user-select:none;touch-action:none';
  const fill=document.createElement('div');fill.style.cssText='position:absolute;inset:0 auto 0 0;width:0%;background:linear-gradient(90deg,#8c1d1d,#d93829);opacity:.75;pointer-events:none';
  const resetIdle=()=>L('长按 10 秒重置全部账号数据','Hold 10s to Reset Account');
- const lbl=document.createElement('span');lbl.style.cssText='position:relative;z-index:1';lbl.textContent=resetIdle();
+ const lbl=document.createElement('span');lbl.id='btnResetLbl';lbl.style.cssText='position:relative;z-index:1';lbl.textContent=resetIdle();
  rb.append(fill,lbl);rw.append(rb);$('settings').append(rw);
  let holdT=0,raf=0,lastT=0;
  const stop=()=>{cancelAnimationFrame(raf);holdT=0;fill.style.width='0%';lbl.textContent=resetIdle()};
- const tick=t=>{const dt=Math.min(.1,(t-lastT)/1000);lastT=t;holdT+=dt;const pct=Math.min(100,holdT/10*100);fill.style.width=pct+'%';lbl.textContent=L(`正在重置... ${holdT.toFixed(1)}秒 / 10.0秒`,`Resetting... ${holdT.toFixed(1)}s / 10.0s`);if(holdT>=10){['fieldStats','fieldAch','fieldBoard','fieldLast'].forEach(k=>localStorage.removeItem(k));location.reload();return}raf=requestAnimationFrame(tick)};
+ const tick=t=>{const dt=Math.min(.1,(t-lastT)/1000);lastT=t;holdT+=dt;const pct=Math.min(100,holdT/10*100);fill.style.width=pct+'%';lbl.textContent=L(`正在重置... ${holdT.toFixed(1)}秒 / 10.0秒`,`Resetting... ${holdT.toFixed(1)}s / 10.0s`);if(holdT>=10){['fieldProfile','fieldUsers','fieldSession','fieldStats','fieldAch','fieldBoard','fieldLast','fieldProfile_bad'].forEach(k=>localStorage.removeItem(k));resetting=true;location.reload();return}raf=requestAnimationFrame(tick)};
  rb.addEventListener('pointerdown',e=>{e.preventDefault();rb.setPointerCapture(e.pointerId);lastT=performance.now();raf=requestAnimationFrame(tick)});
  for(const ev of['pointerup','pointercancel','pointerleave'])rb.addEventListener(ev,stop)}
-function quit(){try{hornAudio.pause();hornAudio.currentTime=0}catch(e){}on=false;paused=false;keys={};mouse.d=false;$('arm').hidden=true;$('res').hidden=true;$('end').hidden=true;$('start').hidden=false;$('m').hidden=false;pm.hidden=true;switchMusic('ending')}
-const confirmed=(label,fn)=>{let armed=0;const b=make(pm,label,()=>{if(!armed){armed=1;b.textContent='再点一次确认 Click again';setTimeout(()=>{armed=0;b.textContent=label},3000);return}armed=0;b.textContent=label;b.blur();fn()})};
-confirmed('重新开始 Restart',()=>{try{hornAudio.pause();hornAudio.currentTime=0}catch(e){}on=false;paused=false;start()});
-confirmed('主菜单 Main menu',quit);
+function quit(){try{hornAudio.pause();hornAudio.currentTime=0}catch(e){}on=false;paused=false;S=null;keys={};mouse.d=false;$('arm').hidden=true;$('res').hidden=true;$('end').hidden=true;$('start').hidden=false;$('m').hidden=false;pm.hidden=true;if(typeof poster==='function')poster();if(typeof updateProfileBadge==='function')updateProfileBadge();switchMusic('ending')}
+const confirmed=(id,zh,en,fn)=>{let armed=0;const b=make(pm,L(zh,en),()=>{if(!armed){armed=1;b.textContent=L('再点一次确认','Click again to confirm');setTimeout(()=>{armed=0;b.textContent=L(zh,en)},3000);return}armed=0;b.textContent=L(zh,en);b.blur();fn()});b.id=id};
+confirmed('btnRestart','重新开始','Restart',()=>{try{hornAudio.pause();hornAudio.currentTime=0}catch(e){}on=false;paused=false;start()});
+confirmed('btnMainMenu','主菜单','Main Menu',quit);
 pm.hidden=true;
 const oldPause=pause;
-pause=function(v){oldPause(v);if(on)pm.hidden=!v};
+pause=function(v){oldPause(v);if(on)pm.hidden=!v;if(v&&typeof syncSettingsLang==='function')syncSettingsLang()};
 $('res').addEventListener('click',()=>pm.hidden=true);
 
 if(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=900){
@@ -387,6 +393,7 @@ if(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=900
  let wasActive=false;
  setInterval(()=>{
   syncRot();
+  for(const[id,zh,en]of[['joyMove','移动','MOVE'],['joyAim','瞄准 · 射击','AIM · FIRE'],['btnThrow','投掷','Throw'],['btnReload','装填','Reload'],['btnAim','瞄准','Aim'],['btnGather','集结','Rally'],['btnPauseMob','暂停','Pause']])$(id).dataset.label=L(zh,en);
   const active=!!(on&&!paused&&S&&!S.arr&&!(S.down>0));
   if(wasActive&&!active){sticks.forEach(f=>f());onkeyup(ev('KeyF'));setShop(false)}
   wasActive=active;pad.hidden=!active;

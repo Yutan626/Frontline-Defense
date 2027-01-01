@@ -223,7 +223,7 @@ body.touch #tutorial,body.touch #waveRoster{display:none!important}
 .menu-deploy #go{width:100%;margin:12px 0 0;font-size:25px!important;padding:12px 16px}
 
 .menu-dock{display:flex;align-items:center;gap:12px;margin-top:14px;padding-bottom:2px}
-.menu-dock nav{display:flex!important;flex-wrap:wrap;gap:9px;max-width:none!important;margin:0!important}
+.menu-dock nav{display:flex!important;flex-wrap:nowrap!important;gap:7px;max-width:none!important;margin:0!important}
 .menu-dock nav button{position:relative;display:grid;place-items:center;width:48px;height:48px;margin:0;padding:0;border-radius:11px;background:linear-gradient(180deg,#302219f2,#1b1410f2);border:1px solid #8a6742;box-shadow:0 4px 12px #0007;transition:transform .12s,border-color .15s,background .15s}
 .menu-dock nav button:hover{transform:translateY(-2px);border-color:#ffd27c;background:linear-gradient(180deg,#473123f5,#291c14f5)}
 .menu-dock .dock-ico{font-size:21px;line-height:1}
@@ -316,3 +316,112 @@ body.touch #tutorial,body.touch #waveRoster{display:none!important}
  color:#c4b2d6;
  font-style:italic;
 }
+
+/* ==========================================================================
+   v2.6.0 — Top-Right Persistent Player Profile Card
+   ========================================================================== */
+.profile-badge{
+ display:none;
+ position:fixed;
+ top:max(18px,env(safe-area-inset-top,18px));
+ right:max(22px,env(safe-area-inset-right,22px));
+ z-index:25;
+ margin:0;
+ padding:10px 14px;
+ text-align:left;
+ align-items:center;
+ gap:11px;
+ border:1px solid #b58a53;
+ border-radius:13px;
+ background:linear-gradient(145deg,rgba(44,29,20,.92),rgba(18,21,23,.92));
+ box-shadow:0 10px 26px #0009,inset 0 1px 0 #ffd27c33;
+ backdrop-filter:blur(4px);
+ transition:transform .14s,border-color .15s,box-shadow .15s;
+}
+#m[data-v=main] .profile-badge{display:flex}
+.profile-badge:hover{
+ transform:translateY(-2px);
+ border-color:#ffd27c;
+ box-shadow:0 14px 30px #000c,0 0 14px #e5a24533;
+}
+.pb-avatar{
+ width:40px;
+ height:40px;
+ border-radius:10px;
+ display:grid;
+ place-items:center;
+ font-size:21px;
+ flex-shrink:0;
+ background:radial-gradient(circle at 35% 25%,#ffe69c,#b87928 65%,#4d2814);
+ border:1.5px solid #ffd875;
+ box-shadow:0 3px 10px #0008;
+}
+.pb-body{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pb-top{display:flex;align-items:center;gap:8px}
+.pb-name{
+ font-size:15px;
+ font-weight:800;
+ color:#fff2d6;
+ max-width:140px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.pb-rank{
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:.05em;
+ padding:2px 6px;
+ border-radius:5px;
+ background:#3d2914;
+ border:1px solid #9c7648;
+ color:#ffd27c;
+ white-space:nowrap;
+}
+.pb-meta{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ font-size:12px;
+ font-weight:700;
+ color:#e4d5b7;
+}
+.pb-cta{
+ font-size:10.5px;
+ color:#d8a75c;
+ letter-spacing:.02em;
+}
+@media(max-width:760px){
+ .profile-badge{
+  top:max(10px,env(safe-area-inset-top,10px));
+  right:max(12px,env(safe-area-inset-right,12px));
+  padding:7px 10px;
+  gap:8px;
+ }
+ .pb-avatar{width:32px;height:32px;font-size:17px}
+ .pb-name{font-size:13px;max-width:105px}
+ .pb-meta{font-size:11px;gap:6px}
+ .pb-cta{display:none}
+}
+
+/* v2.6.1: full-width fields, full dock labels, menu decoration.
+   !important because auth/auth.css loads after this file */
+#m .menu-deploy .deploy-row{display:flex!important;flex-direction:column;gap:9px;width:100%}
+#m .menu-deploy .deploy-row #nm,#m .menu-deploy .deploy-row select#df{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;margin:0!important;padding:10px 14px!important;line-height:normal!important;text-overflow:clip!important}
+#m .menu-dock nav button{width:72px!important;min-width:72px!important;max-width:72px!important;height:56px!important;padding:5px 3px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden!important}
+#m .menu-dock nav button .dock-tip{position:static!important;transform:none!important;opacity:1!important;display:block!important;width:auto!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;background:none!important;border:0!important;padding:0!important;font-size:10px!important;color:#e6d6b8}
+#m .menu-deploy #go::before{content:'★';margin-right:18px;color:#5a2a0c}
+#m .menu-deploy #go::after{content:'★';margin-left:18px;color:#5a2a0c}
+#m .menu-deploy,#m .menu-hero{position:relative}
+#m .menu-hero::after{content:'★ ★ ★';position:absolute;right:16px;top:14px;color:#e5b44d;font-size:13px;letter-spacing:3px}
+#m .menu-deploy{border-top:3px double #c99a52}
+
+/* Loading screen between the story and the battle */
+#loading{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 45%,#3a1d10,#0f0906 75%);color:#ffd27c;font-size:20px;font-weight:800;letter-spacing:.08em}
+#loading .bar{width:min(320px,70vw);height:10px;border:1px solid #9c7648;border-radius:6px;overflow:hidden}
+#loading .bar i{display:block;height:100%;background:#d9893f;animation:load 2s linear forwards}
+@keyframes load{from{width:0}to{width:100%}}
+
+/* Names under the touch controls */
+body.touch .joy-zone::after{content:attr(data-label);position:absolute;bottom:-4px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:#fff2d6;text-shadow:0 1px 3px #000}
+body.touch .mob-btn[data-label]::after{content:attr(data-label);font-size:9px;font-weight:700;line-height:1}

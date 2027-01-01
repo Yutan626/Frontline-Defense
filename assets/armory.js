@@ -33,8 +33,8 @@ function buyUnlock(code,label){
  if(bestWave()<req){beep(140,.12);say(L(`需要到达第 ${req} 波解锁`,`Unlocks at Wave ${req}`));return false}
  if(coins<price){beep(140,.12);say(L(`金币不足 · 需要 ${fmtK(price)} 🪙 (当前 ${fmtK(coins)})`,`Need ${fmtK(price)} 🪙 (You have ${fmtK(coins)})`));return false}
  ST.coins=Math.max(0,coins-price);
- if(!Array.isArray(ST.owned))ST.owned=['m0','s6','t0'];
- if(!ST.owned.includes(code))ST.owned.push(code);
+ const curOwned=Array.isArray(ST.owned)?ST.owned:['m0','s6','t0'];
+ if(!curOwned.includes(code))ST.owned=[...curOwned,code];
  if(typeof save==='function')save('fieldStats',ST);
  tone(660,.08,.12,'triangle',880);setTimeout(()=>tone(880,.14,.12,'triangle',1175),75);
  say(L(`已解锁 ${label} (-${fmtK(price)} 🪙)`,`Unlocked ${label} (-${fmtK(price)} 🪙)`));

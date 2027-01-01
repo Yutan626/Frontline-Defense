@@ -90,7 +90,7 @@ function tutorialGun(){if(!S?.tutorial||S.tutorial.gun>=5)return;S.tutorial.gun+
 const ACH=[['first','First Victory','Win a wave'],['marksman','Marksman','Score 25 precision hits'],['defender','Defender','Reach wave 10'],['artillery','Thunder Crew','Fire 10 mortar salvos'],['veteran','Veteran','Defeat 250 enemies'],['arsenal','Full Arsenal','Reload 50 times'],['hardwin','Hard Won','Win on Hard difficulty']];
 const progress=()=>{try{return JSON.parse(localStorage.fieldAch||'{}')}catch(e){return {}}};
 let AP=Object.assign({kills:0,precision:0,mortars:0,reloads:0,got:[],won:false,normalWin:false,hardWin:false},progress());
-let achDirty=0;const saveAch=()=>{achDirty=1};setInterval(()=>{if(achDirty){achDirty=0;try{localStorage.fieldAch=JSON.stringify(AP)}catch(e){}}},2000);
+let achDirty=0;const saveAch=()=>{achDirty=1};setInterval(()=>{if(achDirty){achDirty=0;try{localStorage.fieldAch=JSON.stringify(AP);if(typeof saveProfile==='function')saveProfile()}catch(e){}}},2000);
 function award(k){if(!AP.got.includes(k)){AP.got.push(k);saveAch();if(S)say('ACHIEVEMENT UNLOCKED · '+ACH.find(a=>a[0]===k)[1])}}
 function achProgress(k){return ({first:[AP.won?1:0,1],marksman:[AP.precision,25],defender:[Math.min(10,S?.w||0),10],artillery:[AP.mortars,10],veteran:[AP.kills,250],arsenal:[AP.reloads,50],hardwin:[AP.hardWin?1:0,1]})[k]||[0,1]}
 function refreshAch(){let el=$('achList');if(!el)return;el.innerHTML='';let icons=['⚑','✦','🛡','✹','★','⚙','♜'];ACH.forEach(([k,n,d],i)=>{let ok=AP.got.includes(k),[v,max]=achProgress(k),card=document.createElement('article');card.className='ach-card'+(ok?' unlocked':'');let medal=document.createElement('div');medal.className='ach-medal';medal.textContent=ok?(icons[i]||"★"):'🔒';let info=document.createElement('div'),name=document.createElement('div'),desc=document.createElement('div'),state=document.createElement('div');name.className='ach-name';name.textContent=n;desc.className='ach-desc';desc.textContent=d;state.className='ach-state';state.textContent=ok?'MEDAL EARNED':'PROGRESS  '+Math.min(v,max)+' / '+max;info.append(name,desc,state);card.append(medal,info);el.append(card)});let pct=AP.got.length/ACH.length*100;let total=document.querySelector('#achPanel .ach-total');if(total){total.querySelector('strong').textContent=AP.got.length+' / '+ACH.length;total.querySelector('.ach-track i').style.width=pct+'%'}$('achHint').textContent=AP.got.length===ACH.length?'ALL MEDALS SECURED':'Field medals: '+(ACH.length-AP.got.length)+' remaining.'}
@@ -100,11 +100,49 @@ $('achBtn').onclick=()=>{$('achPanel').hidden=!$('achPanel').hidden;refreshAch()
 function start(){
  gateModes();if($('df').selectedOptions[0]?.disabled)return;
  A=A||new AudioContext();A.resume();switchMusic('battle');
+ const rawName=($('nm').value.trim()||(typeof PROFILE!=='undefined'&&PROFILE.name)||'').slice(0,24);
+ if(typeof PROFILE!=='undefined'){PROFILE.name=rawName;if(typeof saveProfile==='function')saveProfile()}
  const D={normal:[10,1,2,5],hard:[5,25,3,10],extreme:[2.5,50,4,15]}[$('df').value];
  const maxHp=Math.round(200*(1+up('health')*.01));
- S={difficulty:$('df').value,reloadAnim:0,combo:0,comboT:0,kills:0,mortars:0,reloads:0,name:$('nm').value.trim()||L('无名战士','Unknown soldier'),int:D[0],w:D[1]-1,startWave:D[1],hpStep:D[2],respawnTime:D[3],towerFloor:1,shopOpen:false,yOff:0,mort:0,aim:false,p:{x:350,h:0,vy:0,hp:maxHp,max:maxHp,face:1},
- prim:0,side:6,thr:0,tn:[8,6,6,5,4,1],nades:[],al:[mk('rifle',470),mk('rifle',505),mk('mg',535)],bits:[],smoke:[],holes:[],corpses:[],
- rcd:0,steady:1,weather:'',zones:[],stains:[],mines:[],laid:0,clock:0,night:false,rain:false,wt:50,blind:0,packs:[],heat:0,hot:false,follow:false,en:[],shots:[],fx:[],gun:0,ammo:GUNS.map(g=>g.mag),res:[45,250,36,56,54,144,64,600,30,0,35,120],nade:3,cd:0,rl:0,sh:{base:0,front:0},load:{base:false,front:false,mortar:false},flies:[],gcd:{},g:4,use:null,cap:100,t:0,age:0,wind:0,cam:420,z:1,roll:{},msg:'',mt:0,tutorial:{gun:0,cannon:0,nearCannon:false}};
+ const isWaveZero=D[1]===1;
+ S={
+  difficulty:$('df').value,
+  reloadAnim:0,
+  combo:0,
+  comboT:0,
+  kills:0,
+  score:0,
+  mortars:0,
+  reloads:0,
+  name:rawName||L('无名战士','Unknown soldier'),
+  int:D[0],
+  w:isWaveZero?0:D[1]-1,
+  startWave:D[1],
+  hpStep:D[2],
+  respawnTime:D[3],
+  towerFloor:1,
+  shopOpen:false,
+  yOff:0,
+  mort:0,
+  aim:false,
+  p:{x:350,h:0,vy:0,hp:maxHp,max:maxHp,face:1},
+  prim:0,side:6,thr:0,tn:[8,6,6,5,4,1],nades:[],
+  al:[mk('rifle',470),mk('rifle',505),mk('mg',535)],
+  bits:[],smoke:[],holes:[],corpses:[],
+  rcd:0,steady:1,weather:'',zones:[],stains:[],mines:[],laid:0,clock:0,night:false,rain:false,wt:50,blind:0,packs:[],heat:0,hot:false,follow:false,
+  en:[],shots:[],fx:[],gun:0,
+  ammo:GUNS.map(g=>g.mag),
+  res:[45,250,36,56,54,144,64,600,30,0,35,120],
+  nade:3,cd:0,rl:0,
+  sh:{base:0,front:0},
+  load:{base:false,front:false,mortar:false},
+  flies:[],gcd:{},g:4,use:null,cap:100,
+  t:isWaveZero?D[0]:0,
+  age:0,
+  rest:isWaveZero,
+  wind:0,cam:420,z:1,roll:{},msg:'',mt:0,
+  tutorial:{gun:0,cannon:0,nearCannon:false}
+ };
  if(typeof ARM_ORDER!=='undefined'&&typeof isOwned==='function'){
   const bestOf=list=>{for(let i=list.length-1;i>=0;i--)if(isOwned(list[i]))return +list[i].slice(1);return +list[0].slice(1)};
   S.prim=bestOf(ARM_ORDER.m);
@@ -112,8 +150,16 @@ function start(){
   S.thr=bestOf(ARM_ORDER.t);
   S.gun=S.prim;
  }
- S.ec=1;S.dm=1;on=true;paused=false;$('m').hidden=true;$('start').hidden=true;$('end').hidden=true;wave();tutorialGun();mark()}
-function say(t){let z=(typeof ZH!=='undefined'?ZH:[]).find(a=>a[0].test(t));S.msg=LANG==='zh'?(z&&!/[一-龥]/.test(t)?z[1]:t):t.replace(/[\u4e00-\u9fa5]+\s*·?\s*/g,'').trim();S.mt=3}
+ S.ec=1;S.dm=1;on=true;paused=false;$('m').hidden=true;$('start').hidden=true;$('end').hidden=true;
+ if(isWaveZero){
+  say(L('第 0 波 · 准备迎战！第 1 波即将来袭','Wave 0 · Prepare defenses! Wave 1 incoming'));
+ }else{
+  wave();
+ }
+ tutorialGun();mark()
+}
+const ZH=[[/^Wave (\d+): the last stand begins$/,'第 $1 波：背水一战开始'],[/^Wave (\d+) defeated$/,'第 $1 波已击退'],[/^Wave (\d+)$/,'第 $1 波'],[/^Ammo pack dropped$/,'弹药箱已空投'],[/^Ammo restocked$/,'弹药已补充'],[/^Base resupply/,'基地补给 · 全部武器已装填'],[/^Machine gun overheated$/,'机枪枪管过热'],[/^Mortar salvo!$/,'迫击炮齐射！'],[/^CANNON CRITICAL!$/,'火炮暴击！'],[/^GRENADE CRITICAL!$/,'手榴弹暴击！'],[/^CRITICAL HEADSHOT!$/,'暴击爆头！'],[/^CRITICAL HIT!$/,'暴击命中！'],[/^Headshot$/,'爆头'],[/^Aiming: steady$/,'进入稳定瞄准'],[/^Aim released$/,'解除稳定瞄准'],[/^Arms tired: aim released$/,'手臂疲劳：解除瞄准'],[/^Catch your breath first$/,'请先喘口气恢复体力'],[/^Entire army: follow me$/,'全军集结：跟随我'],[/^Entire army: return to formation$/,'全军解散：返回阵型'],[/^Back in the fight$/,'重返战场'],[/^War horn: \+10% DMG & DEF!$/,'冲锋号角：全队攻防 +10%！'],[/^War horn broke/,'号角已损坏！请回基地补给'],[/^Enemy transport unloaded 5 troops!$/,'敌军运兵车卸下 5 名士兵！'],[/^Transport destroyed! (\d+)\/(\d+) passengers killed$/,'运兵车被摧毁！击毙 $1/$2 名乘员'],[/^Weapon: (.+)$/,'切换武器：$1'],[/^Throwable: (.+)$/,'切换投掷物：$1'],[/^ACHIEVEMENT UNLOCKED · (.+)$/,'解锁成就 · $1']];
+function say(t){if(!S)return;let msg=t;if(LANG==='zh'&&!/[一-龥]/.test(t)){for(const[re,rep]of ZH)if(re.test(t)){msg=t.replace(re,rep);break}}else if(LANG!=='zh'){msg=t.replace(/[\u4e00-\u9fa5]+\s*·?\s*/g,'').trim()}S.msg=msg;S.mt=3}
 function horn(){let v=$('vol').value/10*.12;if(!A||!v)return;for(let[f,d]of[[196,0],[262,450],[392,900]])setTimeout(()=>{tone(f,1.4,v*1.6,'sawtooth');tone(f*1.5,1.4,v*.7,'square')},d)}
 function playBugle(friend){
  const vol=+$('vol').value/10;
@@ -475,9 +521,9 @@ for(let u of s.en.concat(s.al))if(u.hp<=0){let foe=s.en.includes(u),veh=u.type==
  s.age+=dt;
  if(!s.en.length&&s.w>=222)return arrive('held');
  if(!s.en.length&&s.w<222){
-  if(s.age<5&&!s.rest){wave()}
+  if(s.w>0&&s.age<5&&!s.rest){wave()}
   else{
-   if(!s.rest){s.rest=true;s.t=Math.round(s.int*(.67+R()*.66)*10)/10;if(s.t)say('Wave '+s.w+' defeated')}
+   if(!s.rest){s.rest=true;s.t=Math.round(s.int*(.67+R()*.66)*10)/10;if(s.t&&s.w>0)say('Wave '+s.w+' defeated')}
    else s.t-=dt;
    if(s.t<=0)wave();
   }
@@ -528,12 +574,6 @@ onblur=()=>pause(true);
 let seen=false;
 $('go').onclick=()=>{document.activeElement.blur();if(seen)return start();intro()};
 $('res').onclick=()=>{document.activeElement.blur();pause(false)};
-function poster(){fitCanvas();const ox=CW-960;let g=x.createLinearGradient(0,0,0,450);g.addColorStop(0,'#2a0d08');g.addColorStop(.6,'#b8441c');g.addColorStop(1,'#2a140c');x.fillStyle=g;x.fillRect(0,0,CW,450);
- let r=x.createRadialGradient(660+ox,200,20,660+ox,200,260);r.addColorStop(0,'#ffe39a');r.addColorStop(1,'#ffb04000');x.fillStyle=r;x.fillRect(400+ox,0,560,450);
- x.fillStyle='#4a1c12';x.beginPath();x.moveTo(0,450);for(let i=0;i<=CW+40;i+=40)x.lineTo(i,290+40*Math.sin(i/90)+15*Math.sin(i/27));x.lineTo(CW+40,450);x.fill();
- for(let[X,Y,k,t,fl]of[[840,400,3.6,'rifle',0],[500,450,3,'launcher',0],[650,475,5,'mg',1]]){x.save();x.translate(X+ox,Y);x.scale(k,k);man(0,0,{type:t,flash:fl},1);x.restore()}
- for(let i=0;i<28;i++)oval(340+ox+i*30,440+i%3*7,26,14,i%2?'#7d6040':'#94744c');
- $('m').style.backgroundImage=`linear-gradient(90deg,#140a06f2 30%,#140a0699 45%,#0000 65%),url(${cv.toDataURL()})`}
 window.addEventListener('resize',()=>{if(!on&&!EP)poster()});
 poster();gateModes();refreshAch();
-let last=0;requestAnimationFrame(function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(on&&!paused)step(dt);if(EP)drawEpilogue(dt);else if(S)draw();requestAnimationFrame(loop)});
+let last=0,booting=false;requestAnimationFrame(function loop(t){let dt=Math.min(.05,(t-last)/1000);last=t;if(on&&!paused&&!booting)step(dt);if(EP)drawEpilogue(dt);else if(S)draw();else poster(t);requestAnimationFrame(loop)});

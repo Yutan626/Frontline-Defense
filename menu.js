@@ -40,19 +40,16 @@ function syncSettingsLang(){
   const r=$(id)?.closest('.setting-row');
   if(r&&r.firstElementChild)r.firstElementChild.textContent=txt;
  }
- if(setLangBtn&&setLangBtn.parentElement?.firstElementChild)setLangBtn.parentElement.firstElementChild.textContent=L('语言','Language');
+ if($('lblLang'))$('lblLang').textContent=L('语言','Language');
+ if(setLangBtn)setLangBtn.textContent=LANG==='en'?'🌐 Language: English → 切换中文':'🌐 语言：中文 → Switch to English';
  if(rosterStateSpan&&$('showRoster'))rosterStateSpan.textContent=$('showRoster').checked?L('开','On'):L('关','Off');
- const gx=$('gx');
- if(gx&&gx.options.length>=3){gx.options[0].textContent=L('低','Low');gx.options[1].textContent=L('中','Medium');gx.options[2].textContent=L('高','High')}
+ if($('gxVal')&&$('gx'))$('gxVal').textContent=[L('低','Low'),L('中','Medium'),L('高','High')][+$('gx').value]||L('高','High');
  const gore=$('gore');
- if(gore&&gore.options.length>=2){gore.options[0].textContent=L('开','On');gore.options[1].textContent=L('关','Off')}
+ if(gore&&gore.options&&gore.options.length>=2){gore.options[0].textContent=L('开','On');gore.options[1].textContent=L('关','Off')}
  if($('res'))$('res').textContent=L('继续游戏','Resume');
- if(setLangBtn)setLangBtn.textContent=LANG==='en'?'🌐 Language: English → 切换中文':'🌐 语言: 中文 → Switch to English';
- st.querySelectorAll('button').forEach(b=>{
-  if(b.textContent.includes('Restart')||b.textContent.includes('重新开始'))b.textContent=L('重新开始','Restart');
-  else if(b.textContent.includes('Main menu')||b.textContent.includes('Main Menu')||b.textContent.includes('主菜单'))b.textContent=L('主菜单','Main Menu');
-  else if(b.querySelector('span')?.textContent.match(/Reset|重置/))b.querySelector('span').textContent=L('长按 10 秒重置全部账号数据','Hold 10s to Reset Account');
- });
+ if($('btnRestart'))$('btnRestart').textContent=L('重新开始','Restart');
+ if($('btnMainMenu'))$('btnMainMenu').textContent=L('主菜单','Main Menu');
+ if($('btnResetLbl'))$('btnResetLbl').textContent=L('长按 10 秒重置全部账号数据','Hold 10s to Reset Account');
 }
 
 function applyLang(){
@@ -85,18 +82,26 @@ function applyLang(){
    b.append(el('span','dock-ico',item[0]),el('span','dock-tip',item[1]));
   }
  });
+ if(typeof S!=='undefined'&&S){
+  if(S.name==='无名战士'||S.name==='Unknown soldier')S.name=L('无名战士','Unknown soldier');
+  if(S.msg&&S.w===0)S.msg=L('第 0 波 · 准备迎战！第 1 波即将来袭','Wave 0 · Prepare defenses! Wave 1 incoming');
+  else if(S.msg)S.msg='';
+ }
  if(typeof syncWeaponLabels==='function')syncWeaponLabels();
  if(typeof syncAchLang==='function')syncAchLang();
  syncSettingsLang();
+ if(typeof updateProfileBadge==='function')updateProfileBadge();
  render();
 }
 
 let setLangBtn=null;
 if($('settings')){
- const row=el('div','setting-row');
- row.append(el('span','',L('语言','Language')));
- setLangBtn=el('button','','');
- setLangBtn.style.cssText='grid-column:2 / 4;margin:0;padding:7px 10px;background:#241914;border:1px solid #8a6b45;color:#ffd27c;font-weight:700';
+const row=el('div','setting-row');
+ const lblLang=el('span','',L('语言','Language'));lblLang.id='lblLang';
+ row.append(lblLang);
+ setLangBtn=el('button','',LANG==='en'?'🌐 Language: English → 切换中文':'🌐 语言：中文 → Switch to English');
+ setLangBtn.type='button';
+ setLangBtn.style.cssText='grid-column:2 / 4;min-height:34px;margin:0;padding:7px 12px;background:#241914;border:1px solid #8a6b45;color:#ffd27c;font-size:13px;font-weight:700;line-height:1.2;text-align:center';
  setLangBtn.onclick=()=>{
   LANG=LANG==='en'?'zh':'en';
   try{localStorage.setItem('fieldLang',LANG)}catch(e){}
@@ -153,6 +158,7 @@ for(const[v,t]of[['ach','🏅 Achievements'],['stats','📊 Stats'],['board','�
  start_.prepend(topWrap,dock);
 }
 
+
 function open_(v){view=v;if(v=='ach')achPage=0;render();$('m').scrollTop=0}
 function cards(list){const g=el('div','grid');for(const[a,b]of list){const c=el('div','card');c.append(el('small','',a),el('strong','',b));g.append(c)}return g}
 function turn(d){achPage=Math.max(0,Math.min(Math.ceil(ACH.length/PER_PAGE)-1,achPage+d));render()}
@@ -200,8 +206,11 @@ function render(){
    [L('版本','Version'),VERSION],
    [L('游戏设计','Game Design'),'Yutan626 (Alex)'],
    [L('测试人员','Playtesters'),'Andy Y, ?, Dxnut_, [OG] Dread755 & dum=me'],
-   [L('协助开发','Built with help from'),'Claude (AI), Gemini (AI) & ChatGPT (AI)']
+   [L('协助开发','Built with help from'),'Claude (AI), Gemini (AI) & ChatGPT (AI)'],
+   [L('项目开始','Where it all began'),'12/26/2026']
   ]));
+  page.append(el('p','guide-intro',L('版本发布记录','Release history')));
+  page.append(cards(RELEASES.map(([v,d,zh,en])=>['v'+v+' · '+(d||L('日期待补充','date to be added')),L(zh,en)])));
  }
  if(view=='howto'){
   title(L('战场手册','FIELD GUIDE'));
@@ -234,7 +243,7 @@ roster.append(el('div','roster-kicker','FIELD INTEL'),el('strong','roster-title'
 $('w').append(roster);
 function updateRoster(){
  const toggle=$('showRoster');if(!toggle||!toggle.checked){roster.hidden=true;return}
- if(!on||paused||!S||S.arr||S.age>3){roster.hidden=true;return}
+ if(!on||paused||!S||S.arr||!(S.w>=1)||S.age>3){roster.hidden=true;return}
  roster.hidden=false;const w=S.w,units=[
   [1,'步枪兵','Rifleman'],[1,'手枪兵','Pistol soldier'],[15,'机枪手','Machine gunner'],[25,'掷弹兵','Grenadier'],[40,'号角手','Horn soldier'],[50,'医疗兵','Medic'],[60,'火箭兵','Rocketeer'],[70,'敢死兵','Charger'],[80,'盾牌兵','Shield soldier'],[90,'自杀车','Suicide car'],[100,'迫击炮卡车','Mortar truck'],[120,'运兵车','Transport truck'],[140,'坦克','Tank']
  ].filter(u=>w>=u[0]);
@@ -247,3 +256,26 @@ function updateRoster(){
 applyLang();
 showLangPicker();
 updateRoster();
+
+// Version history for Credits. Fill in each date as 'MM/DD/YYYY'.
+const RELEASES=[
+ ['2.6.0','','本地档案与账号登录、第 0 波准备','Local profiles, account login, Wave 0'],
+ ['2.5.2','','手机横屏修复、号角、指挥部营房','Mobile rotation, war horn, HQ barracks'],
+ ['2.5.1','','手机问题修复','Mobile bug fix'],
+ ['2.5.0','','手机支持、金币升级、102 个成就','Mobile support, upgrades, 102 achievements'],
+ ['2.4.0','','金币商店与工事解锁','Coin shop and emplacement unlocks'],
+ ['2.3.0','','语言选择与二战武器库','Language picker and WWII arsenal'],
+ ['2.2.0','','账号与云存档框架','Account and cloud-save groundwork'],
+ ['2.1.0','','账号结构与陷阱修复','Account structure and trap fix'],
+ ['2.0.0','','战斗走向与坦克平衡','Combat and tank balance']
+];
+
+// Name and difficulty each get a full row, whatever wrappers other scripts put around them
+addEventListener('load',()=>setTimeout(()=>{
+ const nm=$('nm'),df=$('df'),go=$('go'),card=document.querySelector('.menu-deploy');
+ if(!nm||!df||!go||!card)return;
+ const row=document.createElement('div');row.className='deploy-row';
+ row.append(nm,df);card.insertBefore(row,card.firstChild);
+ const note=[...card.children].find(n=>/Multiplayer|多人/.test(n.textContent)&&!n.contains(go));
+ for(const n of[...card.children])if(n!==row&&n!==note&&n!==go&&!n.contains(go))n.style.display='none';
+},300));

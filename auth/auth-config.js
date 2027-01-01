@@ -5,6 +5,11 @@
 // ONLY put public client keys here—never secret admin keys.
 
 const AUTH_CONFIG = {
-  url: '',        // TODO: Paste your project/service URL here
-  publicKey: ''   // TODO: Paste your public anon/client API key here
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
 };
+
