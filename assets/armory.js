@@ -136,7 +136,7 @@ function bindArmBtn(b){
    const wName=(g[0]==='m'||g[0]==='s')?GUNS[n].n:THR[n];
    if(!buyUnlock(g,wName))return;
   }
-  if(g=='r'){S.rs=0;say('Stay here 2 s to reload')}else if(g[0]=='t'){S.thr=n;say('Throwable: '+THR[n])}else{if(g[0]=='m')S.prim=n;else S.side=n;equip(n);say('Weapon: '+GUNS[n].n)}S.rl=0;S.pow=null;S.burst=0;mark()};
+  if(g=='r'){S.rs=0;say(L('在此停留 2 秒自动补给弹药','Stay here 2 s to restock'))}else if(g[0]=='t'){S.thr=n;say(L('切换投掷物：','Throwable: ')+THR[n])}else{if(g[0]=='m')S.prim=n;else S.side=n;equip(n);say(L('切换武器：','Weapon: ')+GUNS[n].n)}S.rl=0;S.pow=null;S.burst=0;mark()};
 }
 for(let b of document.querySelectorAll('#arm button'))bindArmBtn(b);
 mark();

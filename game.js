@@ -102,7 +102,7 @@ function start(){
  A=A||new AudioContext();A.resume();switchMusic('battle');
  const rawName=($('nm').value.trim()||(typeof PROFILE!=='undefined'&&PROFILE.name)||'').slice(0,24);
  if(typeof PROFILE!=='undefined'){PROFILE.name=rawName;if(typeof saveProfile==='function')saveProfile()}
- const D={normal:[10,1,2,5],hard:[5,25,3,10],extreme:[2.5,50,4,15]}[$('df').value];
+ const D={normal:[3.75,1,2,5],hard:[1.25,25,3,10],extreme:[1.5,50,4,15]}[$('df').value];
  const maxHp=Math.round(200*(1+up('health')*.01));
  const isWaveZero=D[1]===1;
  S={
@@ -125,6 +125,9 @@ function start(){
   yOff:0,
   mort:0,
   aim:false,
+  focusT:0,
+  focusCd:0,
+  focusTarget:null,
   p:{x:350,h:0,vy:0,hp:maxHp,max:maxHp,face:1},
   prim:0,side:6,thr:0,tn:[8,6,6,5,4,1],nades:[],
   al:[mk('rifle',470),mk('rifle',505),mk('mg',535)],
@@ -158,8 +161,43 @@ function start(){
  }
  tutorialGun();mark()
 }
-const ZH=[[/^Wave (\d+): the last stand begins$/,'第 $1 波：背水一战开始'],[/^Wave (\d+) defeated$/,'第 $1 波已击退'],[/^Wave (\d+)$/,'第 $1 波'],[/^Ammo pack dropped$/,'弹药箱已空投'],[/^Ammo restocked$/,'弹药已补充'],[/^Base resupply/,'基地补给 · 全部武器已装填'],[/^Machine gun overheated$/,'机枪枪管过热'],[/^Mortar salvo!$/,'迫击炮齐射！'],[/^CANNON CRITICAL!$/,'火炮暴击！'],[/^GRENADE CRITICAL!$/,'手榴弹暴击！'],[/^CRITICAL HEADSHOT!$/,'暴击爆头！'],[/^CRITICAL HIT!$/,'暴击命中！'],[/^Headshot$/,'爆头'],[/^Aiming: steady$/,'进入稳定瞄准'],[/^Aim released$/,'解除稳定瞄准'],[/^Arms tired: aim released$/,'手臂疲劳：解除瞄准'],[/^Catch your breath first$/,'请先喘口气恢复体力'],[/^Entire army: follow me$/,'全军集结：跟随我'],[/^Entire army: return to formation$/,'全军解散：返回阵型'],[/^Back in the fight$/,'重返战场'],[/^War horn: \+10% DMG & DEF!$/,'冲锋号角：全队攻防 +10%！'],[/^War horn broke/,'号角已损坏！请回基地补给'],[/^Enemy transport unloaded 5 troops!$/,'敌军运兵车卸下 5 名士兵！'],[/^Transport destroyed! (\d+)\/(\d+) passengers killed$/,'运兵车被摧毁！击毙 $1/$2 名乘员'],[/^Weapon: (.+)$/,'切换武器：$1'],[/^Throwable: (.+)$/,'切换投掷物：$1'],[/^ACHIEVEMENT UNLOCKED · (.+)$/,'解锁成就 · $1']];
-function say(t){if(!S)return;let msg=t;if(LANG==='zh'&&!/[一-龥]/.test(t)){for(const[re,rep]of ZH)if(re.test(t)){msg=t.replace(re,rep);break}}else if(LANG!=='zh'){msg=t.replace(/[\u4e00-\u9fa5]+\s*·?\s*/g,'').trim()}S.msg=msg;S.mt=3}
+const ZH=[
+ [/^Wave (\d+): the last stand begins$/,'第 $1 波：背水一战开始'],
+ [/^Wave (\d+) defeated$/,'第 $1 波已击退'],
+ [/^Wave (\d+)$/,'第 $1 波'],
+ [/^Ammo pack dropped$/,'弹药箱已空投'],
+ [/^Ammo restocked$/,'弹药已补充'],
+ [/^Base resupply · all weapons reloaded$/,'基地补给 · 全部武器已装填'],
+ [/^Machine gun overheated$/,'机枪枪管过热'],
+ [/^Mortar salvo!$/,'迫击炮齐射！'],
+ [/^CANNON CRITICAL!$/,'火炮暴击！'],
+ [/^GRENADE CRITICAL!$/,'手榴弹暴击！'],
+ [/^CRITICAL HEADSHOT!$/,'暴击爆头！'],
+ [/^CRITICAL HIT!$/,'暴击命中！'],
+ [/^Headshot$/,'爆头'],
+ [/^Aiming: steady$/,'进入稳定瞄准'],
+ [/^Aim released$/,'解除稳定瞄准'],
+ [/^Arms tired: aim released$/,'手臂疲劳：解除瞄准'],
+ [/^Catch your breath first$/,'请先喘口气恢复体力'],
+ [/^Entire army: follow me$/,'全军集结：跟随我'],
+ [/^Entire army: return to formation$/,'全军解散：返回阵型'],
+ [/^Back in the fight$/,'重返战场'],
+ [/^War horn: \+10% DMG & DEF!$/,'冲锋号角：全队攻防 +10%！'],
+ [/^War horn broke! Restock at base$/,'号角已损坏！请回基地补给'],
+ [/^Enemy transport unloaded 5 troops!$/,'敌军运兵车卸下 5 名士兵！'],
+ [/^Transport destroyed! (\d+)\/(\d+) passengers killed$/,'运兵车被摧毁！击毙 $1/$2 名乘员'],
+ [/^Weapon: (.+)$/,'切换武器：$1'],
+ [/^Throwable: (.+)$/,'切换投掷物：$1'],
+ [/^ACHIEVEMENT UNLOCKED · (.+)$/,'解锁成就 · $1']
+];
+function say(t){
+ if(!S)return;
+ let msg=t;
+ if(LANG==='zh'&&!/[\u4e00-\u9fa5]/.test(t)){
+  for(const[re,rep]of ZH)if(re.test(t)){msg=t.replace(re,rep);break}
+ }
+ S.msg=msg;S.mt=3;
+}
 function horn(){let v=$('vol').value/10*.12;if(!A||!v)return;for(let[f,d]of[[196,0],[262,450],[392,900]])setTimeout(()=>{tone(f,1.4,v*1.6,'sawtooth');tone(f*1.5,1.4,v*.7,'square')},d)}
 function playBugle(friend){
  const vol=+$('vol').value/10;
@@ -294,6 +332,20 @@ function use(){let s=S,p=s.p;if(s.use){s.use=null;return}
   const fc=fortCodes[n];
   if(fc&&!isOwned(fc)&&!buyUnlock(fc,fortNames[n]))return;
   s.use=n;p.x=X;s.towerFloor=1;s.aim=false;p.h=n=='tower'?135:0;p.vy=0;return}}
+function triggerFocusFire(){
+ if(!S||S.down>0||S.use=='bed'||S.arr)return;
+ if(S.focusCd>0)return say(L(`集火冷却中 (${Math.ceil(S.focusCd)}s)`,`Focus Fire cooling down (${Math.ceil(S.focusCd)}s)`));
+ if(!S.en.length)return say(L('视野内没有敌军目标','No enemy targets in range'));
+ const aimX=mouse.x||S.p.x+220;
+ const target=S.en.reduce((b,e)=>!b||Math.abs(e.x-aimX)<Math.abs(b.x-aimX)?e:b,null);
+ if(!target)return;
+ S.focusTarget=target;
+ S.focusT=8;
+ S.focusCd=22;
+ tone(520,.09,.14,'triangle',780);
+ setTimeout(()=>tone(780,.14,.14,'triangle',1040),80);
+ say(L('🎯 全军集火指定目标！(+20% 射速与命中)','🎯 FOCUS FIRE! Allies concentrating fire (+20% rate & accuracy)'));
+}
 function step(dt){
  if(S.arr)return march(dt);
  let s=S,p=s.p,cannon=isC(s.use);
@@ -304,6 +356,11 @@ function step(dt){
  p.vy=p.h?p.vy-900*dt:Math.max(0,p.vy);
  if(!s.use&&!(s.down>0)&&!(s.mineT>0)){let d=(keys.d?1:0)-(keys.a?1:0),bagSlow=(s.thr===5&&(s.tn[5]||0)>0)?.85:1,hornSlow=(s.blowingHorn>0)?.5:1,v=(d==(mouse.x<p.x?-1:1)?200:115)*(keys.shift?1.05:1)*bagSlow*hornSlow*slow(p.x,.85)*(.6+.4*Math.max(0,p.hp)/p.max);p.x=Math.max(30,Math.min(END-200,p.x+d*v*dt))}
  s.cd-=dt;s.ncd-=dt;s.pHornT=Math.max(0,(s.pHornT||0)-dt);s.blowingHorn=Math.max(0,(s.blowingHorn||0)-dt);s.pStab=Math.max(0,(s.pStab||0)-dt);
+ s.focusT=Math.max(0,(s.focusT||0)-dt);s.focusCd=Math.max(0,(s.focusCd||0)-dt);
+ if(s.focusT<=0||!s.focusTarget||s.focusTarget.hp<=0||!s.en.includes(s.focusTarget)){
+  if(s.focusT>0&&s.en.length)s.focusTarget=s.en.reduce((b,e)=>!b||e.x<b.x?e:b,null);
+  else{s.focusT=0;s.focusTarget=null}
+ }
  for(let i in s.gcd) s.gcd[i]-=dt;const eng=X=>s.al.some(a=>a.type=='engineer'&&!a.charge&&Math.abs(a.x-X+34)<30);for(let[k,X]of GUNPOS){if(s.sh[k]<=0)continue;if(s.use!=k)s.load[k]=false;let rate=(eng(X)?1:0)+(s.load[k]?.5:0);if((s.sh[k]-=rate*dt)<=0){s.sh[k]=0;s.load[k]=false}}if(s.use!='mortar'||s.mort<=0)s.load.mortar=false;if(s.mort>0)s.mort=Math.max(0,s.mort-((eng(MORT)?1:0)+(s.load.mortar?2/3:0))*dt);s.clock+=dt;s.blind-=dt;s.night=dark(s.clock)>.5;
  const lim=s.use=='mg'||s.use=='tower'&&s.towerFloor===1||!s.use&&s.gun==1?3:s.use=='tower'||(!s.use&&s.gun==10)?5:4;
  const rec=((S.use=='tower'&&S.towerFloor===2)||(!S.use&&S.gun==10)?6*(1-up('sniper')*.08):6);
@@ -315,7 +372,7 @@ function step(dt){
  const fullTn=[8,6,6,5,4,1];
  if(p.x<620&&!(s.down>0)&&!s.use&&(GUNS.some((g,i)=>s.ammo[i]<g.mag||s.res[i]<full[i])||s.tn.some((n,i)=>n<fullTn[i]))){if((s.rs=(s.rs||0)+dt)>=2){s.rs=0;s.res=full;s.tn=fullTn;s.ammo=GUNS.map(g=>g.mag);s.rl=0;s.reloadAnim=0;beep(200);say('Base resupply · all weapons reloaded')}}else s.rs=0;
  if(mouse.d&&!cannon&&s.use!='bed')shoot();
- if(s.mineT>0){if(!(keys.f||keys.keyf)||s.use||s.down>0||s.thr!=4){s.mineT=0}else if((s.mineT-=dt)<=0){s.mineT=0;s.tn[4]=Math.max(0,(s.tn[4]??4)-1);s.mines.push({x:p.x+p.face*18});s.ncd=.4;beep(400,.06);say('地雷 Landmine placed')}}
+ if(s.mineT>0){if(!(keys.f||keys.keyf)||s.use||s.down>0||s.thr!=4){s.mineT=0}else if((s.mineT-=dt)<=0){s.mineT=0;s.tn[4]=Math.max(0,(s.tn[4]??4)-1);s.mines.push({x:p.x+p.face*18});s.ncd=.4;beep(400,.06);say(L('地雷已埋设','Landmine placed'))}}
  if(s.pow!=null){if(s.src=='f'?keys.f:mouse.d)s.pow=Math.min(1,s.pow+dt/1.2);else{if(s.src=='f')s.tn[s.thr]=Math.max(0,s.tn[s.thr]-1);else{s.ammo[2]--;s.cd=.5}
   const isBag=s.src=='f'&&s.thr===5;
   let v=(isBag?180+s.pow*300:250+s.pow*520)*.707;
@@ -342,20 +399,22 @@ function step(dt){
   if(!clearShot(u.x,gy(u.x)-30,t.x,tY))return;
   let[d,cd,acc]={ammo:[18,1,.35],rifle:[50,1.5,.3],mg:[25,.8,.3],pistol:[10,1.2,.4],medic:[10,1.5,.4],horn:[friend?45:22,.85,.38],sharpshooter:[110,1.6,.52]}[u.type];
   const rMult=1-up('reload')*.01,fMult=1-up('rate')*.01;
-  if(u.type=='sharpshooter'){u.clip=(u.clip??4)-1;if(u.clip<=0){u.clip=4;u.cd=3.6*rMult;u.reload=1.2*rMult}else u.cd=cd*fMult*(.9+R()*.2)}else u.cd=cd*fMult*(.8+R()*.4);
+  const focused=friend&&s.focusT>0&&s.focusTarget&&t===s.focusTarget;
+  if(u.type=='sharpshooter'){u.clip=(u.clip??4)-1;if(u.clip<=0){u.clip=4;u.cd=3.6*rMult;u.reload=1.2*rMult}else u.cd=cd*fMult*(focused?.8:1)*(.9+R()*.2)}else u.cd=cd*fMult*(focused?.8:1)*(.8+R()*.4);
     u.flash=.08;casing(u.x,y-6,friend?1:-1);if(!friend)d=enemyDamage(d);
-  let ok=R()<(u.choke?.6:1)*((s.weather=='rain'||s.weather=='snow')?.82:1)*(t.me&&s.use?acc/2:acc),head=ok&&R()<(u.type=='sharpshooter'?.15:.1);if(head){d={rifle:100,mg:40,pistol:25,medic:25,ammo:30,horn:friend?80:40,sharpshooter:210}[u.type];if(!friend)d=enemyDamage(d)}if(ok&&R()<.1)d*=1.05+R()*.05;if(friend)d*=power()*boost(u);if(hornBuff(u,friend?s.al:s.en))d*=1.1;
+  let ok=R()<(u.choke?.6:1)*((s.weather=='rain'||s.weather=='snow')?.82:1)*(t.me&&s.use?acc/2:acc)*(focused?1.25:1),head=ok&&R()<(u.type=='sharpshooter'?.15:.1);
   s.shots.push({x:u.x,y,X:t.x,Y:tY-(ok?0:45),t:.08});if(ok)t.me?ouch(vary(d)):hurt(t,d)};
 const toss=(u,t,friend)=>{let d=Math.abs(t.x-u.x);if(!u.left||d<=100||d>=420)return;if(!friend&&!u.spotted){u.spotted=1;u.tcd=R()*5}if((u.tcd-=dt)<0){u.left--;u.tcd=14+R()*10;lob(u.x,gy(u.x)-44,t.x,friend?'en':'al',friend?75:enemyDamage(40));s.nades[s.nades.length-1].kind=u.k}}; const tickHorn=(u,friend)=>{if(u.type!='horn')return;u.hornT=Math.max(0,(u.hornT||0)-dt);let foes=friend?s.en:friends;if(!foes.some(o=>Math.abs(o.x-u.x)<650))return;let late=Math.min(1,Math.max(0,(s.w-15)/135)),baseCd=(32-22*late)*(friend?1:2);if(u.hcd==null)u.hcd=baseCd*(.5+R()*.5);if((u.hcd-=dt)<=0){u.hcd=baseCd*(.85+R()*.3);u.hornT=10;if(once('horn',1.1))playBugle(friend)}};
  const spot={shield:HILL+190,rocket:HILL-100,sharpshooter:HILL-120,ammo:HILL-190,mg:HILL-130,nade:HILL-70,rifle:HILL+120,horn:HILL+158};let rank={};
  for(let a of s.al){
   if((a.stun-=dt)>0){a.walk=false;continue}
   const snipeTarget=()=>s.en.filter(e=>Math.abs(e.x-a.x)<720).sort((u,v)=>{const pri=o=>(o.type=='tank'&&o.gunnerHp>0?0:o.type=='rocket'?1:o.type=='horn'?2:o.type=='nade'?3:o.type=='medic'?4:5);return pri(u)-pri(v)||u.hp-v.hp})[0]||near(a,s.en);
-  let ln={shield:0,horn:0,rocket:2,sharpshooter:2,medic:3,ammo:3}[a.type]??1,i=rank[ln]=(rank[ln]||0)+1,goal=HILL+190-[0,50,270,330][ln]-(i-1)*(ln==1?28:26)-(a.type=='horn'?28:0),t=a.type=='sharpshooter'?snipeTarget():near(a,s.en);
+  const hasFocus=s.focusT>0&&s.focusTarget&&s.focusTarget.hp>0&&Math.abs(s.focusTarget.x-a.x)<760;
+  let ln={shield:0,horn:0,rocket:2,sharpshooter:2,medic:3,ammo:3}[a.type]??1,i=rank[ln]=(rank[ln]||0)+1,goal=HILL+190-[0,50,270,330][ln]-(i-1)*(ln==1?28:26)-(a.type=='horn'?28:0),t=hasFocus?s.focusTarget:(a.type=='sharpshooter'?snipeTarget():near(a,s.en));
   if(a.type=='sharpshooter'&&s.en.length)goal=1675-(i-1)*24;
   for(let z of s.zones)if(z.kind==='flame'&&Math.abs(goal-z.x)<z.radius+18)goal=z.x-z.radius-24;
   a.cd-=dt;if(a.reload>0)a.reload=Math.max(0,a.reload-dt);tickHorn(a,true);
-  if(a.type=='engineer'&&!a.charge&&s.cap<=25){a.charge=true;a.cd=.4;say('工兵冲锋 Engineer charges!')}
+  if(a.type=='engineer'&&!a.charge&&s.cap<=25){a.charge=true;a.cd=.4;say(L('工兵发起炸药冲锋！','Engineer charges!'))}
   if(a.charge&&!s.follow){let f=near(a,s.en);a.walk=false;a.block-=dt;if(f){const hitDist=isVeh(f)?68:36;if(Math.abs(f.x-a.x)<hitDist){satchelBoom(a.x,1);a.hp=0;continue}a.walk=true;a.x+=Math.sign(f.x-a.x)*255*dt;if(a.cd<0&&f.x>a.x&&f.x-a.x<420){a.cd=.8;a.flash=.08;beep(60,.2);s.shots.push({x:a.x+20,y:gy(a.x)-35,X:f.x,Y:gy(f.x)-30,t:.08});hurt(f,(R()<.15?80:45)*power())}}continue}
   if(a.charge&&s.follow)a.charge=false;
   if(a.type=='engineer'){
@@ -376,7 +435,7 @@ const toss=(u,t,friend)=>{let d=Math.abs(t.x-u.x);if(!u.left||d<=100||d>=420)ret
   }
   a.block-=dt;if(a.type=='ammo'||a.type=='engineer'){a.pk=(a.pk??8)-dt;if(a.pk<=0&&(a.type=='engineer'||s.al.filter(v=>Math.abs(v.x-a.x)<160).length>=3)){a.pk=20;s.packs.push({x:a.x+20,t:8});say('Ammo pack dropped')}}
   
-  if((a.type=='shield'||a.type=='horn')&&s.rest&&s.laid<3&&s.mines.length<6&&(a.load??2)>0){let spot=HILL+240;while(s.mines.some(m=>Math.abs(m.x-spot)<40))spot+=50;goal=spot;if(Math.abs(a.x-spot)<12){if((a.plant=(a.plant||0)+dt)>=1.5){a.plant=0;s.mines.push({x:spot});s.laid++;a.load=(a.load??2)-1;beep(400,.06);say('地雷 Mine placed')}}else a.plant=0}else a.plant=0;
+  if((a.type=='shield'||a.type=='horn')&&s.rest&&s.laid<3&&s.mines.length<6&&(a.load??2)>0){let spot=HILL+240;while(s.mines.some(m=>Math.abs(m.x-spot)<40))spot+=50;goal=spot;if(Math.abs(a.x-spot)<12){if((a.plant=(a.plant||0)+dt)>=1.5){a.plant=0;s.mines.push({x:spot});s.laid++;a.load=(a.load??2)-1;beep(400,.06);say(L('友军已埋设地雷','Allied mine placed'))}}else a.plant=0}else a.plant=0;
   if(s.follow){goal=p.x-34*s.al.indexOf(a);for(let z of s.zones)if(z.kind==='flame'&&Math.abs(goal-z.x)<z.radius+18)goal=z.x-z.radius-24}
   a.walk=Math.abs(goal-a.x)>6;if(a.walk)a.x+=Math.sign(goal-a.x)*(a.type=='engineer'?135:80)*slow(a.x,.85)*(.55+.45*a.hp/a.max)*dt;
   if(a.type!='engineer'&&a.cd<0&&t&&Math.abs(t.x-a.x)<(a.type=='medic'?250:a.type=='sharpshooter'?680:a.type=='nade'||a.type=='shield'?450:480))fire(a,t,s.en,true);if(t)toss(a,t,true)}
@@ -520,11 +579,16 @@ for(let u of s.en.concat(s.al))if(u.hp<=0){let foe=s.en.includes(u),veh=u.type==
  if(s.cap<=0)return s.w>=200?arrive('sacrifice'):finish('lost');
  s.age+=dt;
  if(!s.en.length&&s.w>=222)return arrive('held');
- if(!s.en.length&&s.w<222){
-  if(s.w>0&&s.age<5&&!s.rest){wave()}
+ const extremeThreshold=s.difficulty==='extreme'?(R()*6|0):0;
+ if(s.en.length<=extremeThreshold&&s.w<222){
+  if(s.w>0&&s.age<10&&!s.rest){wave()}
+  else if(s.difficulty==='extreme'&&s.en.length>0){wave()}
   else{
-   if(!s.rest){s.rest=true;s.t=Math.round(s.int*(.67+R()*.66)*10)/10;if(s.t&&s.w>0)say('Wave '+s.w+' defeated')}
-   else s.t-=dt;
+   if(!s.rest){
+    s.rest=true;
+    s.t=s.difficulty==='normal'?Math.round((2.5+R()*2.5)*10)/10:s.difficulty==='hard'?Math.round((R()*2.5)*10)/10:Math.round((R()*1.5)*10)/10;
+    if(s.t>0&&s.w>0)say('Wave '+s.w+' defeated');
+   }else s.t-=dt;
    if(s.t<=0)wave();
   }
  }
@@ -548,6 +612,7 @@ onkeydown=e=>{let k=code(e);if(EP){e.preventDefault();if(!e.repeat){if(k=='escap
   s.towerFloor=k=='w'?2:1;s.p.h=k=='w'?200:135;s.p.vy=0;s.aim=false;
  }
  if(k=='z')toggleAim();
+ if(k=='v')triggerFocusFire();
  if(s.use=='mortar'&&k==' '){if(s.mort<=0){const mLv=up('mortar'),spread=Math.max(90,260*(1-mLv*.02));for(let i=0;i<7;i++)s.smoke.push({x:MORT+Math.sin(.98-(s.g-4)*.12)*66+i*2,y:gy(MORT)-24-Math.cos(.98-(s.g-4)*.12)*66-i*3,t:1.6,r:6+i});AP.mortars++;if(AP.mortars>=10)award('artillery');saveAch();for(let i=0;i<8;i++){lob(MORT+Math.sin(.98-(s.g-4)*.12)*62,gy(MORT)-24-Math.cos(.98-(s.g-4)*.12)*62,MORT+450+s.g*220+(R()-.5)*spread+s.wind,'en',R()<.2?145:110,1.7,1.7);Object.assign(s.nades[s.nades.length-1],{me:1,big:1,t:-i*.15,mLv});setTimeout(()=>beep(55,.3),i*150)}s.mort=16;say('Mortar salvo!')}return}
  if(c){if(k=='w')s.g=Math.min(7,s.g+1);if(k=='s')s.g=Math.max(1,s.g-1);
   if(k==' '&&s.use!='mortar'&&s.sh[s.use]<=0){let x0=s.p.x;let a=-.28-(s.g-4)*.06,mx=x0+2+Math.cos(a)*76+Math.sin(a)*8.5,my=gy(x0+10)-37+Math.sin(a)*76-Math.cos(a)*8.5,X=x0+150+70+s.g*250+s.wind+(R()*60-30);
@@ -556,14 +621,14 @@ onkeydown=e=>{let k=code(e);if(EP){e.preventDefault();if(!e.repeat){if(k=='escap
  if(k=='f'&&!s.use&&s.pow==null&&!(s.mineT>0)&&!(s.ncd>0)){
   if(s.thr==4){
    if(s.tn[4]==null)s.tn[4]=4;
-   if(p.x<=TOWER+20){say('不能在瞭望塔后方埋雷 No mines behind tower!');return}
-   if(s.tn[4]<=0){say('没有地雷了 No mines left!');return}
-   if(s.mines.length>=8){say('Max 8 mines active');return}
-   s.mineT=2;say('正在埋设地雷 Placing mine (2s)...');return;
+   if(p.x<=TOWER+20){say(L('不能在瞭望塔后方埋雷！','No mines behind tower!'));return}
+   if(s.tn[4]<=0){say(L('没有地雷了！','No mines left!'));return}
+   if(s.mines.length>=8){say(L('场上最多同时存在 8 颗地雷','Max 8 mines active'));return}
+   s.mineT=2;say(L('正在埋设地雷 (2秒)...','Placing mine (2s)...'));return;
   }
   if(s.thr==5){
-   if((s.tn[5]||0)<=0){say('没有炸药包了 No explosive bag left!');return}
-   if(!s.en.some(e=>Math.abs(e.x-p.x)<240)){say('需靠近敌军才能使用炸药包！Must be close to an enemy!');return}
+   if((s.tn[5]||0)<=0){say(L('没有炸药包了！','No explosive bag left!'));return}
+   if(!s.en.some(e=>Math.abs(e.x-p.x)<240)){say(L('需靠近敌军才能使用炸药包！','Must be close to an enemy!'));return}
   }
   if(s.tn[s.thr]>0){s.pow=0;s.src='f'}
  }};

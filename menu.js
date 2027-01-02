@@ -91,6 +91,7 @@ function applyLang(){
  if(typeof syncAchLang==='function')syncAchLang();
  syncSettingsLang();
  if(typeof updateProfileBadge==='function')updateProfileBadge();
+ if(typeof refreshAch==='function')refreshAch();
  render();
 }
 
@@ -172,10 +173,12 @@ function render(){
    const ok=AP.got.includes(k),[v,max]=achProgress(k),sec=!ok&&typeof SECRET_ACH!=='undefined'&&SECRET_ACH[k];
    const c=el('div','card'+(ok?' got':sec?' secret':''));
    const meter=el('progress');meter.max=max;meter.value=ok?max:Math.min(v,max);
+   const rew=typeof achReward==='function'?achReward(k):100;
    const titleEl=el('strong','',(ok?'🏅 ':'🔒 ')+n);
    if(sec)titleEl.className='blur-title';
    const descEl=el('small','',sec?L(sec[1],sec[0]):d);
-   c.append(titleEl,descEl,meter);g.append(c);
+   const rewEl=el('small','ach-rew',(ok?L('已领取 · ','Earned · '):L('奖励 · ','Reward · '))+`+${rew.toLocaleString()} 🪙`);
+   c.append(titleEl,descEl,rewEl,meter);g.append(c);
   }
  const nav_=el('div','pager'),prev=el('button','',L('‹ 上一页','‹ Prev')),next=el('button','',L('下一页 ›','Next ›')),pages=Math.ceil(ACH.length/PER_PAGE);
   prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);prev.disabled=!achPage;next.disabled=achPage==pages-1;nav_.append(prev,el('span','',`${achPage+1} / ${pages}`),next);page.append(g,nav_)}
@@ -219,12 +222,12 @@ const mob=matchMedia('(pointer:coarse)').matches;
 const groups=mob?[
  ['01 · MOVE',L('移动','Move'),[['L-STICK',L('移动','MOVE'),L('左右拖动移动','Drag left or right to walk')],['STICK ↑',L('跳跃','JUMP'),L('向上推跳跃；在瞭望塔上切换楼层','Push up to jump, or go up a tower floor')]]],
  ['02 · FIGHT',L('战斗','Fight'),[['R-STICK',L('瞄准与开火','AIM + FIRE'),L('拖动即瞄准并射击','Drag to aim and fire')],['💣',L('投掷','THROW'),L('按住蓄力，松开投出','Hold to charge, release to throw')],['⇄',L('换枪','SWAP'),L('点击底部武器切换','Tap your weapon at the bottom')],['↻',L('装填','RELOAD'),L('打空自动装填；弹药不足时出现按钮','Automatic when empty; button appears when low')]]],
- ['03 · THE FORT',L('防御工事','The fort'),[['USE',L('交互','USE'),L('靠近火炮或瞭望塔时出现','Appears near guns and towers')],['SHOP',L('军械库','ARMORY'),L('在基地附近出现','Appears near your bunker')],['⚑',L('集结','RALLY'),L('集结或解散部队','Rally your army or send it back')]]]
+ ['03 · THE FORT',L('防御工事','The fort'),[['USE',L('交互','USE'),L('靠近火炮或瞭望塔时出现','Appears near guns and towers')],['SHOP',L('军械库','ARMORY'),L('在基地附近出现','Appears near your bunker')],['🎯',L('集火','FOCUS'),L('命令全军集中火力攻击目标','Order all allies to focus fire on a target')],['⚑',L('集结','RALLY'),L('集结或解散部队','Rally your army or send it back')]]]
 ]:[
  ['01 · MOVE',L('移动与走位','Get into position'),[['A / D',L('移动','MOVE'),L('左右移动','Move left and right')],['W',L('跳跃','JUMP'),L('跳跃','Jump')],['SHIFT',L('冲刺','RUN'),L('短暂加速','Short speed boost')]]],
  ['02 · FIGHT',L('瞄准、射击与补给','Aim, fire, and stay supplied'),[['MOUSE',L('瞄准与开火','AIM + FIRE'),L('鼠标瞄准并开火','Aim and shoot')],['Z',L('稳定瞄准','STEADY AIM'),L('稳定瞄准','Steady your aim')],['R',L('装填弹药','RELOAD'),L('装填弹药','Reload')],['F',L('投掷','THROW'),L('投掷当前投掷物','Throw your selected throwable')]]],
  ['03 · WEAPONS',L('切换合适武器','Choose the right tool'),[['1',L('主武器','MAIN'),L('切换主武器','Main weapon')],['2',L('副武器','SIDEARM'),L('切换副武器','Sidearm')],['Q',L('快速切换','SWAP'),L('切换主副武器','Swap weapons')]]],
- ['04 · THE FORT',L('利用防御工事','Use the battlefield'),[['E',L('交互','INTERACT'),L('使用或离开火炮、迫击炮、机枪、瞭望塔','Use or leave emplacements')],['W / S',L('调整射程/楼层','RANGE'),L('调整火炮射程或瞭望塔楼层','Adjust range or tower floor')],['SPACE',L('开炮','FIRE'),L('操作火炮或迫击炮时开火','Fire an emplacement')],['G',L('集结全军','RALLY ALL'),L('集结全军，再按一次恢复阵型','Rally the entire army; press again to reform')],['ESC',L('暂停','PAUSE'),L('暂停战斗','Pause the battle')]]]
+ ['04 · THE FORT',L('利用防御工事','Use the battlefield'),[['E',L('交互','INTERACT'),L('使用或离开火炮、迫击炮、机枪、瞭望塔','Use or leave emplacements')],['W / S',L('调整射程/楼层','RANGE'),L('调整火炮射程或瞭望塔楼层','Adjust range or tower floor')],['SPACE',L('开炮','FIRE'),L('操作火炮或迫击炮时开火','Fire an emplacement')],['V',L('全军集火','FOCUS FIRE'),L('集中火力攻击准星附近目标','Concentrate allied fire on target near aim')],['G',L('集结全军','RALLY ALL'),L('集结全军，再按一次恢复阵型','Rally the entire army; press again to reform')],['ESC',L('暂停','PAUSE'),L('暂停战斗','Pause the battle')]]]
 ];
   for(const[g,sub,keys]of groups){const card=el('section','guide-card');card.append(el('div','guide-kicker',g),el('h3','',sub));const rows=el('div','guide-rows');for(const[k,label,desc]of keys){const row=el('div','guide-row'),cap=el('kbd','',k),info=el('div','guide-info');info.append(el('strong','',label),el('small','',desc));row.append(cap,info);rows.append(row)}card.append(rows);page.append(card)}
   page.append(el('p','guide-foot',L('提示 · 靠近基地可切换主武器、副武器和投掷物。','TIP · Stand near the fort to change your main weapon, sidearm, and throwable.')));
@@ -259,15 +262,16 @@ updateRoster();
 
 // Version history for Credits. Fill in each date as 'MM/DD/YYYY'.
 const RELEASES=[
- ['2.6.0','','本地档案与账号登录、第 0 波准备','Local profiles, account login, Wave 0'],
- ['2.5.2','','手机横屏修复、号角、指挥部营房','Mobile rotation, war horn, HQ barracks'],
- ['2.5.1','','手机问题修复','Mobile bug fix'],
- ['2.5.0','','手机支持、金币升级、102 个成就','Mobile support, upgrades, 102 achievements'],
- ['2.4.0','','金币商店与工事解锁','Coin shop and emplacement unlocks'],
- ['2.3.0','','语言选择与二战武器库','Language picker and WWII arsenal'],
- ['2.2.0','','账号与云存档框架','Account and cloud-save groundwork'],
- ['2.1.0','','账号结构与陷阱修复','Account structure and trap fix'],
- ['2.0.0','','战斗走向与坦克平衡','Combat and tank balance']
+ ['2.7.0','01/01/2027','移动端触控优化、军械库商店修复、集火技能与波次节奏调整','Mobile controls, Armory shop fix, Focus Fire & wave pacing'],
+ ['2.6.0','12/31/2026','本地档案与账号登录、第 0 波准备','Local profiles, account login, Wave 0'],
+ ['2.5.2','12/30/2026','手机横屏修复、号角、指挥部营房','Mobile rotation, war horn, HQ barracks'],
+ ['2.5.1','12/30/2026','手机问题修复','Mobile bug fix'],
+ ['2.5.0','12/30/2026','手机支持、金币升级、102 个成就','Mobile support, upgrades, 102 achievements'],
+ ['2.4.0','12/29/2026','金币商店与工事解锁','Coin shop and emplacement unlocks'],
+ ['2.3.0','12/29/2026','语言选择与二战武器库','Language picker and WWII arsenal'],
+ ['2.2.0','12/28/2026','账号与云存档框架','Account and cloud-save groundwork'],
+ ['2.1.0','12/28/2026','账号结构与陷阱修复','Account structure and trap fix'],
+ ['2.0.0','12/27/2026','战斗走向与坦克平衡','Combat and tank balance']
 ];
 
 // Name and difficulty each get a full row, whatever wrappers other scripts put around them

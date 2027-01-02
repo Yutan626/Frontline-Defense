@@ -1,28 +1,32 @@
 # 守卫前线 · Frontline Defense
 
-**Version: `v2.6.0`** — Local Profile System, Account Login, Wave 0 Prep & Warfront UI Overhaul  
-*(Looking for `v2.0.0` – `v2.5.2` patch notes? See [CHANGELOG.md](CHANGELOG.md).)*
+**Version: `v2.7.0`** (`01/01/2027`) — Mobile Controls, Armory Shop Fixes, Focus Fire, Aggressive Wave Pacing & Tiered Achievement Rewards  
+*(Looking for `v2.0.0` – `v2.6.0` patch notes? See [CHANGELOG.md](CHANGELOG.md).)*
 
 ---
 
-## `v2.6.0` Changes
+## `v2.7.0` Changes (`01/01/2027`)
 
-* **Unified Local Player Profile & Anti-Cheat Vault (`save/profile.js`, `extras.js`, `game.js`, `assets/armory.js`):**
-  * Replaced fragmented storage keys with a unified, cloud-ready `fieldProfile` save structure that automatically migrates legacy `v2.5.2` saves (`fieldStats`, `fieldAch`, `fieldBoard`, `fieldLast`) without losing existing progress.
-  * Persists player name, coins, weapon/throwable unlocks, fortification unlocks, permanent upgrade levels, all 102 achievements, service record statistics, latest run summary, and Top 10 leaderboard entries across browser sessions.
-  * Added schema sanitization, tamper-evident integrity checksums, and a closure-protected vault on `ST` to block direct DevTools console edits and corrupted `localStorage` values.
-* **Local Account Sign-Up, Login & Top-Right Profile Card (`auth/auth.js`, `auth/auth.css`, `index.html`):**
-  * Added a persistent Top-Right Player Profile Card displaying your account status, best wave, coin balance, and achievement progress, linking directly to the account manager and leaderboard.
-  * Built a bilingual Log In / Sign Up modal supporting any username and passwords of 8+ characters (hashed via SHA-256), automatic session persistence across reloads, and clean Guest Mode switching on log out.
-  * Connected the 10-second hold Reset Account button in Settings to clear `fieldProfile`, `fieldUsers`, and `fieldSession` cleanly, and prepared `exportProfilePayload()` / `applyCloudProfile()` helpers in `auth/auth.js` for future Firebase cloud sync.
-* **Wave 0 Preparation Phase & Score Tracking (`game.js`, `render.js`, `menu.js`):**
-  * New Normal campaigns now start at Wave 0 (`PREP` countdown), giving players time to visit the HQ Armory, inspect gear, and position defenses before Wave 1 enemy forces arrive.
-  * Initialized run score tracking cleanly from Wave 0 and hid the Enemy Roster overlay until Wave 1 begins.
-* **Tactical Command UI, Instant Localization & Living Warfront Background (`game.js`, `render/menu-scene.js`, `menu.js`, `extras.js`, `auth/auth.css`):**
-  * Added a Tactical Boot Loading Screen that smoothly fades into the main menu and restored the animated warfront background when exiting a match mid-game.
-  * Upgraded the main menu command panels with metallic bullet punctures, dried blood splatters, a golden Ace (`王牌 / ACE`) insignia inside the player name input, unified quick-access dock buttons, fire hover effect on Start Game, and 1 / 2 / 3 skull threat indicators (`💀` / `💀💀` / `💀💀💀`) across Normal, Hard, and Extreme difficulties.
-  * Enhanced both the title screen and in-game sky with sweeping searchlights, a tattered see-through bullet-riddled crimson banner, a prone watchtower sniper, a distant bugler (blowing visually every 20s), and live aerial dogfights with a 50% chance of shooting down the target plane into a 10-second burning hillside crash crater.
-  * Fixed live English / Simplified Chinese switching across Settings, Pause buttons, Reset Account, HUD callouts, and player names.
+* **Mobile Touch Controls & Landscape Ergonomics (`extras.js`, `style.css`):**
+  * Added a 15% joystick inner deadzone, smoother velocity curves, and viewport-scaled aiming reach for tighter touch control.
+  * Repositioned Pause (`Ⅱ`), Rally (`⚑`), and Weapon Swap (`⇄`) buttons to the top HUD edges so they no longer overlap bottom thumb zones or trigger accidental presses.
+  * Added dedicated mobile buttons for **Focus Fire (`🎯`)** and **HQ Bunker Rest (`🛏`)**, giving touch players 100% feature parity with PC keyboard controls.
+  * Hooked into `window.visualViewport` alongside `orientationchange` so mobile browser bars never clip controls in landscape mode.
+* **Armory & Upgrades Shop Layout Fix (`assets/upgrades.js`, `style.css`):**
+  * Fixed weapons and upgrade cards rendering off-screen on mobile and smaller displays (`dum=me` feedback).
+  * Converted the Armory into a smooth, vertically scrollable modal sheet with sticky coin/tab headers and responsive 2- and 3-column card grids so every weapon, throwable, and upgrade purchase button stays visible and accessible.
+* **New Player Ability — Focus Fire (`game.js`, `render.js`, `extras.js`, `menu.js`):**
+  * Press **`V`** on PC (or tap **`🎯`** on mobile) to mark the enemy target nearest your crosshair for **8 seconds** (22-second cooldown).
+  * All allied troops prioritize the marked target and gain **+20% fire rate** and **+25% accuracy** against it, automatically transferring remaining duration if the target falls early.
+* **Escalated Wave Pacing & Fast-Clear Surge (`game.js`):**
+  * **10-Second Fast-Clear Surge (All Difficulties):** Defeating a wave within **10 seconds** of its start automatically triggers the next wave immediately.
+  * **Normal:** Next wave arrives every **2.5 – 5.0 seconds**.
+  * **Hard:** Next wave arrives every **0 – 2.5 seconds** (including instant back-to-back waves).
+  * **Extreme:** Next wave triggers immediately whenever **0 – 5 enemies** remain alive on the field.
+* **Tiered Achievement Coin Rewards (`extras.js`, `menu.js`, `style.css`):**
+  * Replaced the flat 100-coin payout with difficulty-scaled rewards across 10 tiers (`100 🪙` to `1,000 🪙` max), displaying each medal's coin reward on its Achievement card and unlock toast.
+* **Full Bilingual Localization Audit (`game.js`, `assets/armory.js`, `assets/waves.js`, `auth/auth.js`, `menu.js`):**
+  * Ensured every HUD banner, callout, modal, and difficulty label switches cleanly between English and Simplified Chinese with zero untranslated strings.
 
 ---
 
@@ -31,7 +35,7 @@
 Flat static web project:
 * `index.html` — page structure, controls, and script load order
 * `style.css` — interface, responsive layout, and mobile touch controls
-* `game.js` — core game engine, combat, AI, and input handling
+* `game.js` — core game engine, combat, AI, Focus Fire, and wave timers
 * `render.js` — in-battle frame and HUD
 * `render/units.js` — soldiers, vehicles, weapons, and props
 * `render/sky.js` — distant battlefield, planes, and craters
@@ -41,13 +45,13 @@ Flat static web project:
 * `assets/upgrades.js` — permanent coin upgrades and shop tabs
 * `assets/waves.js` — enemy/allied wave spawning and reinforcement march
 * `assets/story.js` — intro slideshow, historical epilogue, and endings
-* `extras.js` — achievements, stat tracking, pause menu, and account reset
+* `extras.js` — achievements, tiered coin rewards, stat tracking, mobile touch controls, pause menu, and account reset
 * `menu.js` — menus, language switcher, field guide, enemy roster
 * `auth/auth.js`, `auth/auth-config.js`, `auth/auth.css` — local profile card, login/signup modal, battle-scarred UI theme, and cloud-save scaffolding
 * `music/battle.mp3` — battle music
 * `music/ending.mp3` — ending music
 * `music/horn.mp3` — war horn bugle audio
-* `CHANGELOG.md` — full archive of older updates (`v2.0.0` – `v2.5.2`)
+* `CHANGELOG.md` — full archive of older updates (`v2.0.0` – `v2.6.0`)
 
 ---
 

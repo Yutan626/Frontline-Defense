@@ -1,5 +1,5 @@
 // Save data: migration, recovery, signature check, protected stats vault
-const VERSION='2.6.0';
+const VERSION='2.7.0';
 const PROFILE_KEY='fieldProfile';
 const DEFAULT_STATS=()=>({
  kills:0,wave:0,score:0,minutes:0,seconds:0,games:0,wins:0,deaths:0,shots:0,hits:0,coins:0,

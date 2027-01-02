@@ -68,7 +68,8 @@ function renderUpgrades(){
  if(!box){
   box=document.createElement('div');
   box.id='upGrid';
-  box.style.cssText='display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%;margin-top:2px';  arm.append(box);
+  box.className='up-grid';
+  arm.append(box);
  }
  box.innerHTML='';
  const coins=getCoins();

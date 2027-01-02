@@ -1,10 +1,28 @@
-# Older Updates · Changelog (`v2.0.0` – `v2.5.2`)
+# Older Updates · Changelog (`v2.0.0` – `v2.6.0`)
 
 ← Back to [README.md](README.md)
 
 ---
 
-## Version: `v2.5.2` — Mobile Orientation Fix, War Horn Overhaul, HQ Barracks & Battlefield Atmosphere
+## Version: `v2.6.0` (`12/31/2026`) — Local Profile System, Account Login, Wave 0 Prep & Warfront UI Overhaul
+* **Unified Local Player Profile & Anti-Cheat Vault (`save/profile.js`, `extras.js`, `game.js`, `assets/armory.js`):**
+  * Replaced fragmented storage keys with a unified, cloud-ready `fieldProfile` save structure that automatically migrates legacy `v2.5.2` saves (`fieldStats`, `fieldAch`, `fieldBoard`, `fieldLast`) without losing existing progress.
+  * Persists player name, coins, weapon/throwable unlocks, fortification unlocks, permanent upgrade levels, all 102 achievements, service record statistics, latest run summary, and Top 10 leaderboard entries across browser sessions.
+  * Added schema sanitization, tamper-evident integrity checksums, and a closure-protected vault on `ST` to block direct DevTools console edits and corrupted `localStorage` values.
+* **Local Account Sign-Up, Login & Top-Right Profile Card (`auth/auth.js`, `auth/auth.css`, `index.html`):**
+  * Added a persistent Top-Right Player Profile Card displaying your account status, best wave, coin balance, and achievement progress, linking directly to the account manager and leaderboard.
+  * Built a bilingual Log In / Sign Up modal supporting any username and passwords of 8+ characters (hashed via SHA-256), automatic session persistence across reloads, and clean Guest Mode switching on log out.
+  * Connected the 10-second hold Reset Account button in Settings to clear `fieldProfile`, `fieldUsers`, and `fieldSession` cleanly, and prepared `exportProfilePayload()` / `applyCloudProfile()` helpers in `auth/auth.js` for future Firebase cloud sync.
+* **Wave 0 Preparation Phase & Score Tracking (`game.js`, `render.js`, `menu.js`):**
+  * New Normal campaigns now start at Wave 0 (`PREP` countdown), giving players time to visit the HQ Armory, inspect gear, and position defenses before Wave 1 enemy forces arrive.
+  * Initialized run score tracking cleanly from Wave 0 and hid the Enemy Roster overlay until Wave 1 begins.
+* **Tactical Command UI, Instant Localization & Living Warfront Background (`game.js`, `render/menu-scene.js`, `menu.js`, `extras.js`, `auth/auth.css`):**
+  * Added a Tactical Boot Loading Screen that smoothly fades into the main menu and restored the animated warfront background when exiting a match mid-game.
+  * Upgraded the main menu command panels with metallic bullet punctures, dried blood splatters, a golden Ace (`王牌 / ACE`) insignia inside the player name input, unified quick-access dock buttons, fire hover effect on Start Game, and 1 / 2 / 3 skull threat indicators (`💀` / `💀💀` / `💀💀💀`) across Normal, Hard, and Extreme difficulties.
+  * Enhanced both the title screen and in-game sky with sweeping searchlights, a tattered see-through bullet-riddled crimson banner, a prone watchtower sniper, a distant bugler (blowing visually every 20s), and live aerial dogfights with a 50% chance of shooting down the target plane into a 10-second burning hillside crash crater.
+  * Fixed live English / Simplified Chinese switching across Settings, Pause buttons, Reset Account, HUD callouts, and player names.
+
+## Version: `v2.5.2` (`12/30/2026`) — Mobile Orientation Fix, War Horn Overhaul, HQ Barracks & Battlefield Atmosphere
 * **Mobile Orientation & Camera Smoothing (`extras.js`, `render.js`, `game.js`, `style.css`):**
   * Replaced the blind 5-second mobile rotation blocker with a portrait-only, tap-to-dismiss prompt that vanishes automatically when rotated sideways.
   * Removed the aggressive mobile camera flip and added frame-rate-independent exponential camera smoothing with a movement deadzone for steady zoom and tower transitions.
@@ -24,10 +42,10 @@
   * Added a distant mountain railway with dark tunnel portals and a passing steam train, plus varied-speed patrol planes and occasional aerial dogfights.
   * Fixed curly-apostrophe spacing in Noto Sans SC, made the 10-second Reset Account button strictly single-language in English and Chinese, and updated Playtesters in Credits (`Andy Y`, `?`, `Dxnut_`, `[OG] Dread755` & `dum=me`).
 
-## Version: `v2.5.1` — Mobile Bug
+## Version: `v2.5.1` (`12/30/2026`) — Mobile Bug
 * **Mobile Orientation Reminder:** Added a brief 5-second orientation reminder on mobile devices. It automatically disappears without forcing the game to pause in portrait mode.
 
-## Version: `v2.5.0` — Mobile & Cross-Device Support, Currency Upgrades, 102 Achievements, Overrun Last Stand & UI Overhaul
+## Version: `v2.5.0` (`12/30/2026`) — Mobile & Cross-Device Support, Currency Upgrades, 102 Achievements, Overrun Last Stand & UI Overhaul
 * **Main Menu, HUD & Stats Overhaul (`menu.js`, `style.css`, `render.js`):**
   * Redesigned the main menu with prominent top-left Hero & Deploy cards and a compact bottom-left icon dock (with hover tooltips on desktop and permanent mini-labels on mobile touch screens).
   * Added a 3-section Service Record stats dashboard (Campaign, Combat, Supply), a Latest Run tracker card on the Leaderboard, and a sliding toggle switch for the Enemy Roster in Settings.
@@ -58,7 +76,7 @@
   * Rebalanced emplacements and armor: Tower 2F Sniper deals 2× Light Sniper damage (500/1000, 1.4s cooldown, 50% pierce); Tower 1F MG hits harder (36/72) but heats faster, while the Hill Flag MG deals 24/48 and heats slower; Mortar deals 110/145 per shell with a 16s reload; Heavy Tanks move at speed 35 and take 0.55× bullet damage / 2.1× explosive damage; Medics scale healing with wave progression.
   * Added kill-streak coin scaling (+1% coin bonus per consecutive kill in a streak, stacking with Income Boost), added full weapon silhouettes when crouching behind sandbags, and refactored all 2D canvas drawing into `render.js`.
 
-## Version: `v2.4.0` — Currency Shop, Emplacement Unlocks, Mauser C96 & Vehicle Crew Combat
+## Version: `v2.4.0` (`12/29/2026`) — Currency Shop, Emplacement Unlocks, Mauser C96 & Vehicle Crew Combat
 * **Currency & Armory Shop System (`armory.js`):**
   * Added a persistent Coins (🪙) economy stored in `fieldStats` (compatible with upcoming cloud sync).
   * Players earn coins from combat (+5 per infantry kill, +30 per suicide car/transport truck, +35 per mortar truck, +60 per tank, and +100 per unlocked achievement).
@@ -82,21 +100,21 @@
   * Split `game.js` into modular scripts (`armory.js`, `waves.js`, `story.js`) while preserving `index.html` and `auth*` compatibility.
   * Upgraded weapon silhouettes (stocks, drum mags, scopes, barrels), added 1936-style ruined buildings to the horizon, fixed mounted MG double muzzle flashes, and sped up auto-wrapped story slides.
 
-## Version: `v2.3.0` — First-Launch Language Selector, WWII Arsenal & Redesigned Armory
+## Version: `v2.3.0` (`12/29/2026`) — First-Launch Language Selector, WWII Arsenal & Redesigned Armory
 * **First-Launch Language Selector & Single-Language UI:** Added a full-screen English / Simplified Chinese selector on first visit and a live language toggle in Settings (`fieldLang`), eliminating bilingual overlap across HUD cards, artillery sights, Engineer unit labels, menus, and intro/ending slideshows.
 * **WWII Weapon Names & Reordered Armory:** Updated weapon and throwable names to fit the 1937 setting (Type 24 Rifle, ZB-26 LMG, Grenade Rifle, AT Launcher, Submachine Gun, Light Sniper, Burst Pistol, Stick Grenade) and organized all three armory rows (Main, Sidearm, Throwable) in progression order.
 * **Redesigned Armory Cards & Wave Unlocks:** Replaced the old armory grid with compact, readable weapon cards showing equipped state (`EQUIPPED / 已装备`) and wave unlock milestones (Wave 1 / 20 / 35 / 50 / 75 / 100), persisted across sessions via `fieldStats`.
 * **New Main Weapon — Light Sniper (`m10`):** Added the Sharpshooter's portable scoped rifle, unlocking at Wave 100.
 * **Credits:** Updated version to `v2.3.0`, preserved existing credits (`Yutan626`, `Claude (AI)` & `Gemini (AI)`), and added `dum=me` and `Dread` under Playtesters.
 
-## Version: `v2.2.0` — Auth & Cloud Save Scaffolding
+## Version: `v2.2.0` (`12/28/2026`) — Auth & Cloud Save Scaffolding
 * Added authentication and cloud-save scaffolding (`auth/auth.js`, `auth/auth-config.js`, `auth/auth.css`) and minor stability fixes.
 
-## Version: `v2.1.0` — Account Structure & Sapper Trap Fix
+## Version: `v2.1.0` (`12/28/2026`) — Account Structure & Sapper Trap Fix
 * **Authentication & Cloud Save Structure:** Added placeholder scaffolding for account sign-up, login, and cloud progress sync (`fieldStats`, `fieldAch`, `fieldBoard`).
 * **Sapper Trap Fix:** Landmine kills against enemy transport trucks now properly count toward the Sapper Trap achievement, while non-mine explosions no longer trigger false counts.
 
-## Version: `v2.0.0` — Combat Direction & Tank Balance Fixes
+## Version: `v2.0.0` (`12/27/2026`) — Combat Direction & Tank Balance Fixes
 * **New Units, Weapons & Equipment:**
   * Allied & Enemy Horn Soldiers (`号角手`): Blow distinct Chinese & Japanese bugle calls (10s buff granting +10% DMG & +10% DEF to nearby allies, blowing more frequently in late waves) and execute low-HP enemies in melee with brass horn pokes.
   * Player Sidearm: War Horn (`号角 Horn`): Equip at the base armory for 20 bugle charges (+10% DMG & +10% DEF aura) before shattering, plus execute-scaling melee pokes.

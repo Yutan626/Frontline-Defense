@@ -207,6 +207,11 @@ for(let a of s.al){
 }
 
 for(let e of s.en){e.side=-1;e.cover=!isVeh(e)&&e.type!='shield'&&covered(e.x);if(e.type=='tank')tank(e);else if(e.type=='truck')truck(e);else if(e.type=='openTruck')openTruck(e);else if(e.type=='car')car(e);else man(e.x,gy(e.x),e,e.shown||e.face||-1)}
+ if(s.focusT>0&&s.focusTarget&&s.focusTarget.hp>0){
+  const ft=s.focusTarget,fy=gy(ft.x)-(isVeh(ft)?36:32),pulse=1+Math.sin(now/90)*.12;
+  x.save();x.strokeStyle='#ffd25a';x.lineWidth=2.5;x.beginPath();x.arc(ft.x,fy,26*pulse,0,Math.PI*2);x.stroke();
+  x.fillStyle='#ffd25a';x.font='bold 11px serif';x.textAlign='center';x.fillText(L('🎯 集火目标','🎯 FOCUS'),ft.x,fy-34*pulse);x.restore();
+ }
  if(s.use=='bed'){
   // Recessed barracks interior inside the timber frame with back-wall & under-bunk shadows
   box(BASE-72,308,74,62,'#160d07',4);
@@ -351,6 +356,8 @@ if(s.mt>0){x.textAlign='center';x.fillStyle='#fff';x.font='bold 20px serif';x.fi
  if(isC(s.use)&&isMob){const left=s.use==='mortar'?s.mort:s.sh[s.use];hudCard(10,74,214,42);x.textAlign='left';x.fillStyle='#ffd27c';x.font='bold 12px serif';x.fillText(L('射程 ','RANGE ')+s.g+' / 7'+L('  ·  风速 ','  ·  WIND ')+s.wind,20,91);x.fillStyle='#d8c7a8';x.fillText(left>0?L('装填中','Reloading'):L('炮弹就绪','Ready'),20,108)}
  if(isC(s.use)&&!isMob){box(14,104,252,246,'#171d1bdd',8);box(20,110,54,230,'#30382f',6);x.fillStyle='#d9c49b';x.font='bold 12px serif';x.fillText(s.use==='mortar'?L('迫击炮瞄准镜','MORTAR SIGHT'):L('野战炮瞄准镜','FIELD GUN SIGHT'),88,126);for(let i=1;i<=7;i++){x.fillStyle=i===s.g?'#ffd27c':'#c2b69d';x.fillText(i,30,104+i*30);x.fillRect(44,99+i*30,22,2)}box(16,90+s.g*30,62,18,'#a83a30');x.fillStyle='#fff';x.fillText(L('射程 ','RANGE ')+s.g+L('  ·  风速 ','  ·  WIND ')+s.wind,88,149);bar(88,160,158,100*(1-(s.use==='mortar'?Math.max(0,s.mort)/16:s.sh[s.use]/3)),'#c84a36',(s.use==='mortar'?s.mort:s.sh[s.use])>0?(s.load[s.use]?L('装填中','RELOADING'):L('空膛 · 按 R 装填','EMPTY · PRESS R')):L('炮弹就绪','SYSTEM READY'));x.fillStyle='#d5c5a7';x.font='11px serif';x.fillText(isMob?L('左摇杆上下 调整射程','LEFT STICK UP/DOWN: RANGE'):L('W / S  调整射程','W / S  ADJUST RANGE'),88,192);x.fillText(isMob?L('右摇杆拖动 开炮','RIGHT STICK DRAG: FIRE'):L('空格键  开炮','SPACE  FIRE'),88,210);x.fillText(s.use==='mortar'?L('8发齐射','8-ROUND SALVO'):L('单发炮击','SINGLE ROUND'),88,228);
 x.fillStyle='#8e9b83';x.fillText(L('野战炮兵  /  ','FIELD ARTILLERY  /  ')+(s.use==='mortar'?'M-02':'C-01'),88,330)}
+ if(s.focusT>0)bar(isMob?10:14,isMob?74:356,140,s.focusT/8*100,'#ffd25a',L('🎯 集火中 ','🎯 FOCUS ')+s.focusT.toFixed(1)+'s');
+ else if(s.focusCd>0&&!isMob)bar(14,356,140,(1-s.focusCd/22)*100,'#6e7a85',L('集火冷却 ','Focus CD ')+Math.ceil(s.focusCd)+'s');
  if(s.reloadAnim>0&&!isMob)bar(144,376,150,(1-s.reloadAnim/(s.gun===11?1.8:1.2))*100,'#f0bd55',L('装填中','RELOADING'));if(s.aim||s.steady<1)bar(14,isMob?122:376,120,s.steady*100,'#8fd0ff',L('稳定瞄准','Steady Aim'));
  if(s.rs>0)bar(isMob?CW/2-100:380,isMob?88:376,200,s.rs*50,'#8fd0ff',L('补给中','Restocking'));
  if(s.pow!=null)bar(isMob?CW/2-100:380,isMob?88:376,200,s.pow*100,'#f0a020',L('松开投掷','Release to throw'));

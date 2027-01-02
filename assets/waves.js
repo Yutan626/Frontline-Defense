@@ -39,7 +39,7 @@ function wave(){
  if(!S.al.some(a=>a.type=='engineer')&&S.al.length<20)S.al.push(mk('engineer',BASE+40));
 
  say(w==200?'Wave 200: the last stand begins':'Wave '+w);
- if(S.wlen>0)S.wlen--;else{S.weather='';if(R()<.15){S.weather=['rain','snow','hot'][R()*3|0];S.wlen=1;say({rain:'Rain 下雨',snow:'Snow 下雪',hot:'Hot day 酷暑'}[S.weather])}}S.rain=S.weather=='rain';
+ if(S.wlen>0)S.wlen--;else{S.weather='';if(R()<.15){S.weather=['rain','snow','hot'][R()*3|0];S.wlen=1;say({rain:L('天气变化：下雨','Weather: Rain'),snow:L('天气变化：下雪','Weather: Snow'),hot:L('天气变化：酷暑','Weather: Hot day')}[S.weather])}}S.rain=S.weather=='rain';
  for(let[k,a,b,c]of[['a',150,174,.001],['b',175,199,.002]])if(w>=a&&w<=b&&!S.roll[k]){S.roll[k]=1;if(!['extreme','demon'].includes(S.difficulty)&&R()<c)arrive('early')}
 }
 

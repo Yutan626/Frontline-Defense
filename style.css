@@ -425,3 +425,212 @@ body.touch #tutorial,body.touch #waveRoster{display:none!important}
 /* Names under the touch controls */
 body.touch .joy-zone::after{content:attr(data-label);position:absolute;bottom:-4px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:#fff2d6;text-shadow:0 1px 3px #000}
 body.touch .mob-btn[data-label]::after{content:attr(data-label);font-size:9px;font-weight:700;line-height:1}
+
+/* ==========================================================================
+   v2.7.0 — Responsive Armory Shop, Mobile Controls & Viewport Clamping
+   ========================================================================== */
+
+#arm {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+#arm .arm-coins {
+  position: sticky;
+  top: -8px;
+  z-index: 3;
+  background: #1d1410f8;
+  padding-top: 6px;
+}
+#arm .shop-tabs {
+  position: sticky;
+  top: 24px;
+  z-index: 3;
+  background: #1d1410f8;
+  padding-bottom: 4px;
+}
+#upGrid.up-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+  margin-top: 2px;
+}
+#upGrid.up-grid button {
+  min-height: 64px !important;
+  padding: 6px 8px !important;
+}
+
+@media (max-width: 960px) {
+  #arm .grp { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #arm .grp b { grid-column: 1 / -1; }
+  #upGrid.up-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  #arm .grp, #upGrid.up-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Mobile Touch Armory Full Safe Sheet */
+body.touch #w.shop #arm {
+  display: flex !important;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: max(8px, env(safe-area-inset-top));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: min(740px, calc(100vw - 110px));
+  max-width: none;
+  max-height: none;
+  padding: 8px 12px 14px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  z-index: 15;
+}
+body.touch #w.shop #arm .grp {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  flex: none;
+}
+@media (max-width: 680px) {
+  body.touch #w.shop #arm .grp,
+  body.touch #w.shop #upGrid.up-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+body.touch #w.shop #arm button[data-g],
+body.touch #w.shop #upGrid.up-grid button {
+  min-height: 54px !important;
+  padding: 6px 7px !important;
+}
+body.touch #w.shop #arm .w-name { font-size: 12.5px; white-space: normal; }
+body.touch #w.shop #arm .w-desc { font-size: 10.5px; }
+#btnShopClose {
+  z-index: 18;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  background: #5a1f18;
+  border-color: #ff9c8a;
+}
+
+/* Ergonomic Touch Controls */
+body.touch .joy-zone {
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: 124px;
+  height: 124px;
+}
+body.touch #joyMove { left: max(12px, env(safe-area-inset-left)); }
+body.touch #joyAim { right: max(12px, env(safe-area-inset-right)); }
+body.touch .joy-base { width: 104px; height: 104px; }
+body.touch .joy-knob { left: 31px; top: 31px; width: 42px; height: 42px; }
+
+body.touch #btnWeapon {
+  left: max(10px, env(safe-area-inset-left));
+  top: 56px;
+  bottom: auto;
+  transform: none;
+  width: 146px;
+  height: 40px;
+  border-radius: 10px;
+  font-size: 12px;
+  padding: 2px 6px;
+}
+body.touch #btnPauseMob {
+  top: max(8px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  width: 42px;
+  height: 42px;
+}
+body.touch #btnGather {
+  top: max(8px, env(safe-area-inset-top));
+  right: calc(max(10px, env(safe-area-inset-right)) + 48px);
+  width: 42px;
+  height: 42px;
+}
+body.touch #btnThrow {
+  right: calc(max(12px, env(safe-area-inset-right)) + 132px);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 52px;
+  height: 52px;
+}
+body.touch #btnReload {
+  right: calc(max(12px, env(safe-area-inset-right)) + 132px);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 60px);
+  width: 46px;
+  height: 46px;
+}
+body.touch #btnFocus {
+  right: calc(max(12px, env(safe-area-inset-right)) + 132px);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 114px);
+  width: 46px;
+  height: 46px;
+  border-color: #ffd25a;
+}
+body.touch #btnAim {
+  right: calc(max(12px, env(safe-area-inset-right)) + 74px);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 128px);
+  width: 46px;
+  height: 46px;
+}
+body.touch #btnUse {
+  right: calc(max(12px, env(safe-area-inset-right)) + 10px);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 128px);
+  width: 60px;
+  height: 40px;
+  border-radius: 18px;
+  border-color: #ffd25a;
+  font-size: 13px;
+}
+body.touch #btnShop {
+  right: calc(max(12px, env(safe-area-inset-right)) + 10px);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 174px);
+  width: 46px;
+  height: 46px;
+  border-color: #ffd25a;
+}
+body.touch #btnSleep {
+  right: calc(max(12px, env(safe-area-inset-right)) + 62px);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 174px);
+  width: 46px;
+  height: 46px;
+  border-color: #8fd0ff;
+}
+
+/* General Mobile & Small-Screen Menu Clamping */
+#page, #settings, .auth-card {
+  max-width: min(720px, calc(100vw - 28px)) !important;
+  box-sizing: border-box;
+}
+.setting-row {
+  grid-template-columns: minmax(76px, 104px) 1fr 44px;
+}
+@media (max-width: 680px) {
+  #m[data-v="main"] { padding: 12px 14px !important; }
+  #start { width: min(440px, calc(100vw - 28px)) !important; }
+  #m .menu-dock nav { flex-wrap: wrap !important; }
+  #m .menu-dock nav button {
+    width: 58px !important;
+    min-width: 58px !important;
+    max-width: 58px !important;
+    height: 50px !important;
+  }
+}
+
+/* Tiered Achievement Coin Reward Tag */
+.card .ach-rew {
+  color: #ffd25a;
+  font-weight: 800;
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+.card.got .ach-rew {
+  color: #9ef095;
+}

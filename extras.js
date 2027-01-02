@@ -116,10 +116,55 @@ const nuanced={
  deadeye_god:['perfect30',1]
 };
 Object.assign(own,nuanced);
+const ACH_REWARDS={
+ // 100 coins (4 — Only the absolute simplest starter actions)
+ kills1:100,games1:100,deaths1:100,wrong_number:100,
+
+ // 200 coins (9 — First-session basics)
+ first:200,kills50:200,wave5:200,minutes10:200,score500:200,
+ shots100:200,hits100:200,wins1:200,friendly_fire_king:200,
+
+ // 300 coins (11 — Early progression)
+ kills100:300,wave15:300,minutes30:300,games5:300,deaths10:300,
+ score2000:300,nap:300,breath:300,airborne:300,closerange:300,medicbuddy:300,
+
+ // 400 coins (13 — Solid early-mid milestones)
+ wave20:400,marksman:400,defender:400,artillery:400,arsenal:400,
+ grenadier:400,blindshot:400,chain:400,comeback:400,tire_slayer:400,
+ kills500:400,minutes60:400,games10:400,
+
+ // 500 coins (25 — Generous mid-game core)
+ veteran:500,kills1000:500,wave30:500,wave40:500,wave50:500,
+ minutes180:500,games25:500,deaths50:500,score10000:500,score25000:500,
+ shots1000:500,hits1000:500,wins5:500,wins10:500,
+ tankbuster:500,gunnerpick:500,pyro:500,survivor:500,cannonace:500,
+ minefield:500,eagle:500,rainman:500,frost:500,heat:500,fell_asleep:500,
+
+ // 600 coins (15 — Upper-mid & economy milestones)
+ kills2500:600,wave75:600,minutes300:600,games50:600,score50000:600,
+ shots10000:600,hits5000:600,wins25:600,owl:600,where_is_he:600,
+ spender:600,marathon:600,rich_rookie:600,decent_armory:600,ghost:600,
+
+ // 700 coins (10 — Tough challenges)
+ hardwin:700,kills5000:700,wave100:700,minutes600:700,
+ pacifistwave:700,pacifist_boss:700,heavy_hardware:700,
+ sprint_king:700,hoarder:700,sky_balls:700,
+
+ // 800 coins (7 — Late-game & heavy grind)
+ kills10000:800,wave150:800,pierce5:800,rocket_man:800,
+ hibernation:800,strongest_fort:800,another_one:800,
+
+ // 900 coins (5 — Near-impossible / Endgame mastery)
+ kills25000:900,wave200:900,wave222:900,deadeye_god:900,falseaim:900,
+
+ // 1,000 coins (3 — The 3 rarest achievements in the game)
+ pierce10:1000,traitor:1000,holy_two_bags:1000
+};
+
 const oldProgress=achProgress;
 achProgress=k=>own[k]?[Math.floor(ST[own[k][0]]||0),own[k][1]]:oldProgress(k);
 let achToast=null;
-const oldAward=award;award=function(k){if(!S||!S.test){const had=AP.got.includes(k);oldAward(k);if(!had&&AP.got.includes(k)){ST.coins=Math.max(0,(ST.coins||0)+100);save('fieldStats',ST);if(typeof mark==='function')mark();const item=ACH.find(a=>a[0]===k);if(item)achToast={title:item[1]+' (+100 🪙)',desc:item[2],t:4}}}};
+const oldAward=award;award=function(k){if(!S||!S.test){const had=AP.got.includes(k);oldAward(k);if(!had&&AP.got.includes(k)){const rew=achReward(k);ST.coins=Math.max(0,(ST.coins||0)+rew);save('fieldStats',ST);if(typeof mark==='function')mark();const item=ACH.find(a=>a[0]===k);if(item)achToast={title:`${item[1]} (+${rew.toLocaleString()} 🪙)`,desc:item[2],t:4}}}};
 function syncUpgradeTotal(){
  const sum=Object.values(ST.up||{}).reduce((a,b)=>a+(b|0),0);
  ST.totalUpgrades=Math.max(ST.totalUpgrades||0,sum);
@@ -311,7 +356,7 @@ const oldPause=pause;
 pause=function(v){oldPause(v);if(on)pm.hidden=!v;if(v&&typeof syncSettingsLang==='function')syncSettingsLang()};
 $('res').addEventListener('click',()=>pm.hidden=true);
 
-if(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=900){
+if(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=920){
  document.body.classList.add('touch');
  const add=(parent,id,cls,html)=>{const n=document.createElement(cls?'button':'div');n.id=id;if(cls){n.type='button';n.className=cls}n.innerHTML=html||'';parent.append(n);return n};
  const rot=add(document.body,'rotateNotice','','<div class="rot-icon">📱</div><h2></h2><p></p>');
@@ -323,69 +368,108 @@ if(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=900
   rot.style.display=(portrait&&!rotDismissed)?'flex':'none';
  };
  rot.addEventListener('pointerdown',()=>{rotDismissed=true;rot.style.display='none'});
- addEventListener('resize',syncRot);
- addEventListener('orientationchange',()=>setTimeout(()=>{if(typeof fitCanvas==='function')fitCanvas();syncRot()},150));
+ const onViewportResize=()=>{if(typeof fitCanvas==='function')fitCanvas();syncRot()};
+ addEventListener('resize',onViewportResize);
+ window.visualViewport?.addEventListener('resize',onViewportResize);
+ addEventListener('orientationchange',()=>setTimeout(onViewportResize,180));
  syncRot();
 
  const pad=add($('w'),'pad','');pad.hidden=true;
  const stick=(id,icon)=>add(pad,id,'',`<div class="joy-base"><div class="joy-knob">${icon}</div></div>`).className='joy-zone';
  stick('joyMove','✥');stick('joyAim','⌖');
  const btn=(id,html,parent=pad)=>add(parent,id,'mob-btn',html);
- btn('btnThrow','💣<small id="thrN"></small>');btn('btnUse','');btn('btnReload','↻');btn('btnAim','◎');
- btn('btnGather','⚑');btn('btnPauseMob','Ⅱ');btn('btnWeapon','<b></b><small></small>');
+ btn('btnThrow','💣<small id="thrN"></small>');
+ btn('btnUse','');
+ btn('btnShop','🛒');
+ btn('btnSleep','🛏');
+ btn('btnReload','↻');
+ btn('btnAim','◎');
+ btn('btnFocus','🎯');
+ btn('btnGather','⚑');
+ btn('btnPauseMob','Ⅱ');
+ btn('btnWeapon','<b></b><small></small>');
  const shopClose=btn('btnShopClose','✕',$('w'));shopClose.hidden=true;
 
  const ev=c=>({code:c,key:c=='Space'?' ':c.slice(-1).toLowerCase(),target:document.body,preventDefault(){},repeat:false});
  const press=c=>{onkeydown(ev(c));onkeyup(ev(c))};
- const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
- let shop=false;const setShop=v=>{if(v)sticks.forEach(f=>f());shop=v;if(S)S.shopOpen=v;$('w').classList.toggle('shop',v);shopClose.hidden=!v};
+ const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});
+ let shop=false;
+ const setShop=v=>{
+  if(v)sticks.forEach(f=>f());
+  shop=v;
+  if(S)S.shopOpen=v;
+  $('w').classList.toggle('shop',v);
+  shopClose.hidden=!v;
+  if(v&&typeof mark==='function')mark();
+ };
  const nearShop=()=>!S.use&&Math.abs(S.p.x-BASE)<100;
  const nearSpot=()=>[TOWER,CAN,MORT,FRONT,MG,BASE].some(X=>Math.abs(S.p.x-X)<45);
  tap('btnUse',()=>{if(nearShop()&&!nearSpot())setShop(true);else press('KeyE')});
+ tap('btnShop',()=>setShop(true));
+ tap('btnSleep',()=>press('KeyS'));
  tap('btnShopClose',()=>setShop(false));
  tap('btnReload',()=>press('KeyR'));
  tap('btnAim',()=>press('KeyZ'));
+ tap('btnFocus',()=>press('KeyV'));
  tap('btnGather',()=>press('KeyG'));
  tap('btnPauseMob',()=>pause(true));
  tap('btnWeapon',()=>press('KeyQ'));
  const thr=$('btnThrow');
- thr.addEventListener('pointerdown',e=>{e.preventDefault();thr.setPointerCapture(e.pointerId);onkeydown(ev('KeyF'))});
+ thr.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();thr.setPointerCapture(e.pointerId);onkeydown(ev('KeyF'))});
  for(const n of['pointerup','pointercancel'])thr.addEventListener(n,()=>onkeyup(ev('KeyF')));
- btn('btnShop','🛒');tap('btnShop',()=>setShop(true));
 
  const sticks=[];
  const bindJoy=(id,onMove,onEnd)=>{
   const z=$(id),knob=z.querySelector('.joy-knob');let pid=null;
-  const move=e=>{if(e.pointerId!==pid)return;const r=z.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.min(38,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);knob.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`;onMove(Math.cos(a)*d/38,Math.sin(a)*d/38)};
+  const move=e=>{
+   if(e.pointerId!==pid)return;
+   const r=z.getBoundingClientRect(),maxR=r.width*.34;
+   const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+   const rawDist=Math.hypot(dx,dy),d=Math.min(maxR,rawDist),a=Math.atan2(dy,dx);
+   knob.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`;
+   const norm=rawDist/maxR;
+   if(norm<0.15){onMove(0,0,0);return}
+   const scaled=Math.min(1,(norm-0.15)/0.85);
+   onMove(Math.cos(a)*scaled,Math.sin(a)*scaled,scaled);
+  };
   const release=()=>{pid=null;knob.style.transform='';onEnd()};
-  z.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;z.setPointerCapture(pid);move(e)});
+  z.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pid=e.pointerId;z.setPointerCapture(pid);move(e)});
   z.addEventListener('pointermove',move);
   for(const n of['pointerup','pointercancel'])z.addEventListener(n,e=>{if(e.pointerId===pid)release()});
   sticks.push(release);
  };
- let aiming=false,cannonShot=false,moveAimT=0;
- const aimAt=(cos,sin,ease=.22)=>{
+ let aiming=false,moveAimT=0;
+ const aimAt=(cos,sin,ease=.32)=>{
   const px=(S.p.x-S.cam)*S.z,py=(gy(S.p.x)-S.p.h-32)*S.z+(S.yOff||0);
-  const tx=Math.max(10,Math.min(CW-10,px+cos*220)),ty=Math.max(10,Math.min(440,py+sin*220));
+  const reach=Math.min(CW*.42,260);
+  const tx=Math.max(10,Math.min(CW-10,px+cos*reach)),ty=Math.max(10,Math.min(440,py+sin*reach));
   msx+=(tx-msx)*ease;
   msy+=(ty-msy)*ease;
  };
  bindJoy('joyMove',(nx,ny)=>{
   if(!S)return;
-  keys.a=nx<-.25;keys.d=nx>.25;
+  keys.a=nx<-.22;keys.d=nx>.22;
   if(!aiming&&!S.use&&(keys.a||keys.d)){
    const now=performance.now();
-   if(now-moveAimT>180){moveAimT=now;aimAt(keys.d?1:-1,0,.18)}
+   if(now-moveAimT>140){moveAimT=now;aimAt(keys.d?1:-1,0,.25)}
   }
-  if(ny<-.7){if(!keys.w)onkeydown(ev('KeyW'))}else keys.w=false;
-  if(ny>.7){if(!keys.s)onkeydown(ev('KeyS'))}else keys.s=false;
+  if(ny<-.62){if(!keys.w)onkeydown(ev('KeyW'))}else keys.w=false;
+  if(ny>.62){if(!keys.s)onkeydown(ev('KeyS'))}else keys.s=false;
  },()=>{keys.a=keys.d=keys.w=keys.s=false});
 
- bindJoy('joyAim',(nx,ny)=>{
-  if(!S)return;aiming=true;const a=Math.atan2(ny,nx);aimAt(Math.cos(a),Math.sin(a));
-  const pulling=Math.hypot(nx,ny)>.3;
-  if(isC(S.use)){if(pulling&&!cannonShot){cannonShot=true;press('Space')}}else mouse.d=pulling;
- },()=>{aiming=false;mouse.d=false;cannonShot=false});
+ bindJoy('joyAim',(nx,ny,mag)=>{
+  if(!S)return;
+  if(mag<=0){aiming=false;mouse.d=false;return}
+  aiming=true;
+  const a=Math.atan2(ny,nx);
+  aimAt(Math.cos(a),Math.sin(a),.38);
+  const pulling=mag>.28;
+  if(isC(S.use)){
+   if(pulling&&S.cd<=0){press('Space');S.cd=.25}
+  }else{
+   mouse.d=pulling;
+  }
+ },()=>{aiming=false;mouse.d=false});
 
  $('go').addEventListener('click',()=>{try{const r=document.documentElement.requestFullscreen?.();r?.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(e){}});
  for(const n of['gesturestart','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault());
@@ -393,27 +477,46 @@ if(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=900
  let wasActive=false;
  setInterval(()=>{
   syncRot();
-  for(const[id,zh,en]of[['joyMove','移动','MOVE'],['joyAim','瞄准 · 射击','AIM · FIRE'],['btnThrow','投掷','Throw'],['btnReload','装填','Reload'],['btnAim','瞄准','Aim'],['btnGather','集结','Rally'],['btnPauseMob','暂停','Pause']])$(id).dataset.label=L(zh,en);
+  for(const[id,zh,en]of[
+   ['joyMove','移动','MOVE'],
+   ['joyAim','瞄准 · 射击','AIM · FIRE'],
+   ['btnThrow','投掷','Throw'],
+   ['btnReload','装填','Reload'],
+   ['btnAim','瞄准','Aim'],
+   ['btnFocus','集火','Focus'],
+   ['btnSleep','休息','Sleep'],
+   ['btnGather','集结','Rally'],
+   ['btnPauseMob','暂停','Pause']
+  ])$(id).dataset.label=L(zh,en);
+
   const active=!!(on&&!paused&&S&&!S.arr&&!(S.down>0));
   if(wasActive&&!active){sticks.forEach(f=>f());onkeyup(ev('KeyF'));setShop(false)}
   wasActive=active;pad.hidden=!active;
   if(!active)return;
   if(shop&&!nearShop())setShop(false);
-  const s=S,g=GUNS[s.gun],c=isC(s.use),spot=nearSpot(),near=nearShop();
+  const s=S,g=GUNS[s.gun],spot=nearSpot(),near=nearShop();
   if(s.use=='mortar'&&s.mort>0)s.load.mortar=true;
   if((s.use=='base'||s.use=='front')&&s.sh[s.use]>0)s.load[s.use]=true;
   if(!s.use&&s.gun!=9&&!s.ammo[s.gun]&&s.res[s.gun])reload();
-  const use=$('btnUse');use.hidden=!(s.use||spot||near);
-  use.textContent=s.use?L('离开','Leave'):spot?L('使用','Use'):L('商店','Shop');
-  $('btnShop').hidden=!(near&&spot)||shop;
-  $('btnReload').hidden=!(!s.use&&!s.rl&&s.res[s.gun]&&s.ammo[s.gun]<g.mag*.5);
+
+  const use=$('btnUse');
+  use.hidden=!(s.use||spot||near);
+  use.textContent=s.use==='bed'?L('起身','Wake'):s.use?L('离开','Leave'):spot?L('使用','Use'):L('商店','Shop');
+  $('btnShop').hidden=!(near&&spot)||shop||!!s.use;
+  $('btnSleep').hidden=!near||shop||!!s.use;
+  $('btnReload').hidden=!(!s.use&&!s.rl&&s.res[s.gun]&&s.ammo[s.gun]<g.mag);
   $('btnAim').hidden=!(s.use=='tower'&&s.towerFloor===2||!s.use&&s.gun==10);
   $('btnAim').classList.toggle('active',s.aim);
+  const fBtn=$('btnFocus');
+  fBtn.hidden=s.use==='bed';
+  fBtn.classList.toggle('active',s.focusT>0);
+  fBtn.style.opacity=s.focusCd>0&&s.focusT<=0?'0.55':'1';
+
   thr.hidden=!!s.use;$('thrN').textContent=s.tn[s.thr];
   $('btnGather').classList.toggle('active',s.follow);
   const w=$('btnWeapon');w.hidden=!!s.use||shop;
   w.querySelector('b').textContent=g.n;
-  w.querySelector('small').textContent=(s.rl?L('装填中','Reloading'):`${s.ammo[s.gun]} / ${s.res[s.gun]}`)+'  ⇄';
+  w.querySelector('small').textContent=(s.rl?L('装填中','Reloading'):`${s.ammo[s.gun]} / ${s.res[s.gun]}`)+' ⇄';
  },60);
 }
 

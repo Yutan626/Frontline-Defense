@@ -417,8 +417,8 @@ function initAuthSession() {
   const menu = $('m');
   if (df && menu) {
     const syncDiffSkullsAndLang = () => {
-      const savedLang = (typeof lang !== 'undefined' ? lang : localStorage.getItem('fieldLang')) || 'zh';
-      const isZh = savedLang !== 'en';
+      const savedLang = (typeof LANG !== 'undefined' ? LANG : localStorage.getItem('fieldLang')) || 'en';
+      const isZh = savedLang === 'zh';
       menu.dataset.lang = isZh ? 'zh' : 'en';
       menu.dataset.diff = df.value || 'normal';
       const aceTag = document.querySelector('.nm-ace-tag');
@@ -442,6 +442,8 @@ function initAuthSession() {
           origApplyLang.apply(this, arguments);
           syncDiffSkullsAndLang();
           updateProfileBadge();
+          const ap = $('authPanel');
+          if (ap && !ap.hidden) renderAuthPanel();
         };
         applyLang._authWrapped = true;
       }
@@ -454,7 +456,7 @@ function initAuthSession() {
 // Tactical Loading Screen on boot
 (function mountBootLoader() {
   if ($('fdLoader')) return;
-  const isZh = ((typeof lang !== 'undefined' ? lang : localStorage.getItem('fieldLang')) || 'zh') !== 'en';
+  const isZh = ((typeof LANG !== 'undefined' ? LANG : localStorage.getItem('fieldLang')) || 'en') === 'zh';
   const loader = document.createElement('div');
   loader.id = 'fdLoader';
   loader.innerHTML = `
